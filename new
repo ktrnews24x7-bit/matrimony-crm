@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gowri Matrimony CRM</title>
+<style>
+body{font-family:Arial;background:#fff5f5;margin:0;padding:12px}
+h1{color:#b91c1c;text-align:center;font-size:22px}
+.tabs{display:flex;gap:5px;overflow:auto}
+.tab{flex:1;white-space:nowrap;background:#ddd;border:0;padding:10px;border-radius:8px}
+.tab.active{background:#b91c1c;color:#fff}
+.card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 2px 10px #ddd;margin:10px 0}
+input,select,textarea{width:100%;padding:10px;margin:4px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{background:#b91c1c;color:#fff;border:0;padding:11px;width:100%;border-radius:8px;margin-top:5px}
+.btn2{background:#1e7e34}.btn3{background:#333}.btn4{background:#e67e22}.btnSmall{width:auto;padding:6px 10px;font-size:13px}
+.profile{border:1px solid #eee;padding:11px;border-radius:10px;margin-top:10px;background:#fffafa}
+label{font-size:12px;color:#666;font-weight:bold}
+.overdue{border:2px solid red}.today{border:2px solid green}
+small{color:#666}
+</style></head><body>
+<h1>🌸 Gowri Matrimony CRM</h1>
+<div class="tabs">
+<button class="tab active" onclick="tab('leads',this)">1. Leads</button>
+<button class="tab" onclick="tab('follow',this)">2. Follow-Up</button>
+<button class="tab" onclick="tab('paid',this)">3. Paid Profile</button>
+<button class="tab" onclick="tab('expired',this)">4. Expired</button>
+</div>
+
+<div id="leadsSec">
+<div class="card"><h3>Add / Edit Lead</h3>
+<label>Name</label><input id="f_name" placeholder="Full Name">
+<label>Age</label><input id="f_age" type="number">
+<label>Gender</label><select id="f_gender"><option>Male</option><option>Female</option></select>
+<label>Star</label><input id="f_star" placeholder="Ex: Ashwini, Rohini">
+<label>Rasi</label><input id="f_rasi" placeholder="Ex: Mesham, Rishabam">
+<label>Caste</label><input id="f_caste">
+<label>Religion</label><select id="f_religion"><option>Hindu</option><option>Christian</option><option>Muslim</option><option>Other</option></select>
+<label>Education</label><input id="f_edu">
+<label>Marital Status</label><select id="f_marital"><option>Unmarried</option><option>Divorced</option><option>Widowed</option><option>Separated</option></select>
+<label>Place</label><input id="f_place">
+<label>State</label><select id="f_state"><option>Tamil Nadu</option><option>Kerala</option><option>Karnataka</option><option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option><option>Delhi</option><option>Other</option></select>
+<label>Work</label><input id="f_work">
+<label>Income</label><input id="f_income" placeholder="Ex: 30000/month">
+<label>Phone 1 (Main)</label><input id="f_p1">
+<label>Phone 2</label><input id="f_p2">
+<label>Phone 3</label><input id="f_p3">
+<label>Next Follow-Up Date</label><input id="f_follow" type="date">
+<label>Comment</label><textarea id="f_comment" placeholder="Call panniten..."></textarea>
+<button onclick="saveLead()">Save Lead</button>
+<input type="hidden" id="editIdx" value="-1">
+</div>
+<div class="card"><h3>Leads - <span id="leadCount">0</span></h3>
+<input id="searchLead" placeholder="Search Name / Phone / Caste / Place" oninput="render()">
+<div id="leadList"></div></div>
+</div>
+
+<div id="followSec" style="display:none">
+<div class="card"><h3>Follow-Up</h3>
+<select id="followFilter" onchange="render()"><option value="all">All Follow-Up</option><option value="overdue">🔴 Overdue Follow-Up</option><option value="today">🟢 Today Follow-Up</option><option value="tomorrow">Tomorrow Follow-Up</option><option value="week">Next 7 Days</option><option value="30">Within 30 Days</option></select>
+<input id="followDate" type="date" onchange="render()"><small>Date wise dekhne ke liye date select karo</small>
+<div id="followList"></div></div>
+</div>
+
+<div id="paidSec" style="display:none">
+<div class="card"><h3>Paid Profile Search</h3>
+<input id="searchPaid" placeholder="Search by Name / Phone" oninput="render()">
+<div id="paidList"></div></div>
+</div>
+
+<div id="expiredSec" style="display:none">
+<div class="card"><h3>Expired Profiles</h3><div id="expiredList"></div></div>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('gowri2')||'[]');
+function todayStr(d){d=d||new Date();return d.toISOString().slice(0,10)}
+function addDays(date,n){let d=new Date(date);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function saveLead(){
+let idx=document.getElementById('editIdx').value;
+let c=document.getElementById('f_comment').value;
+let obj={name:v('f_name'),age:v('f_age'),gender:v('f_gender'),star:v('f_star'),rasi:v('f_rasi'),caste:v('f_caste'),religion:v('f_religion'),edu:v('f_edu'),marital:v('f_marital'),place:v('f_place'),state:v('f_state'),work:v('f_work'),income:v('f_income'),p1:v('f_p1'),p2:v('f_p2'),p3:v('f_p3'),follow:v('f_follow'),comments:[],plan:'',planDate:'',expiry:'',invoice:'',prefAgeFrom:'',prefAgeTo:'',prefCaste:'',prefReligion:'',prefPlace:'',sent:[],status:'lead'};
+if(!obj.name||!obj.p1) return alert('Name + Phone 1 must');
+if(idx!=='-1'){let old=data[idx];obj.comments=old.comments;obj.plan=old.plan;obj.planDate=old.planDate;obj.expiry=old.expiry;obj.invoice=old.invoice;obj.prefAgeFrom=old.prefAgeFrom;obj.prefAgeTo=old.prefAgeTo;obj.prefCaste=old.prefCaste;obj.prefReligion=old.prefReligion;obj.prefPlace=old.prefPlace;obj.sent=old.sent||[];obj.status=old.status;data[idx]=obj;}
+else data.unshift(obj);
+if(c) obj.comments.push(todayStr()+' : '+c);
+localStorage.setItem('gowri2',JSON.stringify(data));
+document.querySelectorAll('input,textarea').forEach(e=>{if(e.id!=='editIdx')e.value=''});document.getElementById('editIdx').value='-1';
+alert('Saved');render();
+}
+function v(id){return document.getElementById(id).value.trim()}
+function tab(name,btn){['leadsSec','followSec','paidSec','expiredSec'].forEach(s=>document.getElementById(s).style.display='none');document.getElementById(name+'Sec').style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+function addComment(i){
+let c=prompt('Add Comment / Follow-up note:');if(!c)return;
+let f=prompt('Next Follow-up Date (YYYY-MM-DD):',data[i].follow||todayStr());if(f)data[i].follow=f;
+data[i].comments.push(todayStr()+' : '+c);localStorage.setItem('gowri2',JSON.stringify(data));render();
+}
+function makePaid(i){
+let plan=prompt('Plan select karo: 2000 / 3000 / 5000', '2000');if(!['2000','3000','5000'].includes(plan))return alert('2000,3000 ya 5000 likho');
+let days=plan==='2000'?90:150;
+let s=todayStr();let e=addDays(s,days);
+let inv='GOWRI-'+Date.now().toString().slice(-6);
+let af=prompt('Partner Preference - From Age','21');let at=prompt('Partner Preference - To Age','30');
+let pc=prompt('Partner Preference - Caste (Any ke liye blank)','');let pr=prompt('Partner Preference - Religion','Hindu');let pp=prompt('Partner Preference - Place','');
+data[i].plan=plan;data[i].planDate=s;data[i].expiry=e;data[i].invoice=inv;data[i].prefAgeFrom=af;data[i].prefAgeTo=at;data[i].prefCaste=pc;data[i].prefReligion=pr;data[i].prefPlace=pp;data[i].status='paid';
+data[i].comments.push(s+' : Membership Started - Rs.'+plan+' Invoice: '+inv+' Expiry: '+e);
+localStorage.setItem('gowri2',JSON.stringify(data));
+alert('INVOICE GENERATED!\nInvoice: '+inv+'\nPlan: Rs.'+plan+'\nStart: '+s+'\nExpiry: '+e);
+render();
+}
+function markSent(i,j){
+if(!confirm('Ye profile bhej diya? Sent me add karein?'))return;
+data[i].sent.push(j);localStorage.setItem('gowri2',JSON.stringify(data));render();
+}
+function suitable(d){
+let list=[];
+data.forEach((x,idx)=>{
+if(idx===data.findIndex(y=>y===d))return;
+if(x.status==='expired')return;
+if(d.sent && d.sent.includes(idx))return;
+if(d.prefAgeFrom && x.age && (parseInt(x.age)<parseInt(d.prefAgeFrom)||parseInt(x.age)>parseInt(d.prefAgeTo)))return;
+if(d.prefCaste && x.caste.toLowerCase().indexOf(d.prefCaste.toLowerCase())===-1)return;
+if(d.prefReligion && x.religion!==d.prefReligion)return;
+if(d.prefPlace && x.place.toLowerCase().indexOf(d.prefPlace.toLowerCase())===-1)return;
+if(d.gender===x.gender)return;
+list.push({x,idx});
+});return list;
+}
+function card(d,i,showPaid){
+let cls='';if(d.follow){if(d.follow<todayStr())cls='overdue';if(d.follow===todayStr())cls='today'}
+let hist=(d.comments||[]).map(c=>'<div>• '+c+'</div>').join('');
+let suit=suitable(d);
+let suitHtml='';
+if(showPaid){
+suitHtml=`<b style="color:green">Suitable Profiles: ${suit.length} | Already Sent: ${(d.sent||[]).length}</b><br>`;
+suit.forEach(s=>{
+suitHtml+=`<div style="border:1px dashed #ccc;padding:6px;margin:4px 0">${s.x.name} - ${s.x.age}y, ${s.x.caste}, ${s.x.place}, 📞 ${s.x.p1} <button class="btnSmall btn2" onclick="markSent(${i},${s.idx})">Mark Sent</button></div>`;
+});
+}
+return `<div class="profile ${cls}">
+<b>${d.name}</b> - ${d.age}y, ${d.gender} | ${d.marital}<br>
+⭐ ${d.star} | 🌙 ${d.rasi} | ${d.caste} | ${d.religion}<br>
+🎓 ${d.edu} | 💼 ${d.work} | 💰 ${d.income}<br>
+📍 ${d.place}, ${d.state}<br>
+📞 1: ${d.p1} ${d.p2?'<br>📞 2: '+d.p2:''} ${d.p3?'<br>📞 3: '+d.p3:''}<br>
+📅 Next Follow-Up: <b>${d.follow||'Not set'}</b><br>
+${d.status==='paid'?`💎 <b>PAID - Rs.${d.plan} | Invoice: ${d.invoice}</b><br>📅 Membership: ${d.planDate} to ${d.expiry}<br>👫 Preference: Age ${d.prefAgeFrom}-${d.prefAgeTo}, ${d.prefCaste||'Any Caste'}, ${d.prefReligion}, ${d.prefPlace||'Any Place'}<br>`:''}
+${suitHtml}
+<b>Comment History:</b><div>${hist||'No comments'}</div>
+<button class="btnSmall btn2" onclick="addComment(${i})">+ Comment / Follow-Up</button>
+<button class="btnSmall" onclick="editLead(${i})">Edit</button>
+${d.status!=='paid'?`<button class="btnSmall btn4" onclick="makePaid(${i})">💎 Make Paid + Invoice</button>`:''}
+<button class="btnSmall btn3" onclick="del(${i})">Delete</button>
+</div>`;
+}
+function editLead(i){let d=data[i];['name','age','gender','star','rasi','caste','religion','edu','marital','place','state','work','income','p1','p2','p3','follow'].forEach(k=>document.getElementById('f_'+k).value=d[k]||'');document.getElementById('editIdx').value=i;window.scrollTo(0,0);alert('Ab upar form me edit karke Save Lead dabao')}
+function del(i){if(confirm('Delete?')){data.splice(i,1);localStorage.setItem('gowri2',JSON.stringify(data));render()}}
+function render(){
+let q=(document.getElementById('searchLead').value||'').toLowerCase();
+let leadHtml='';
+data.forEach((d,i)=>{
+if(d.status==='paid'||d.status==='expired')return;
+if(q && (d.name+' '+d.p1+' '+d.p2+' '+d.p3+' '+d.caste+' '+d.place).toLowerCase().indexOf(q)===-1)return;
+leadHtml+=card(d,i,false);
+});
+document.getElementById('leadList').innerHTML=leadHtml||'No leads';
+document.getElementById('leadCount').innerText=data.filter(d=>d.status!=='paid'&&d.status!=='expired').length;
+// Follow
+let f=document.getElementById('followFilter').value;let fd=document.getElementById('followDate').value;
+let fh='';
+data.forEach((d,i)=>{
+if(!d.follow||d.status==='expired')return;
+if(fd && d.follow!==fd)return;
+if(f==='overdue'&&!(d.follow<todayStr()))return;
+if(f==='today'&&d.follow!==todayStr())return;
+if(f==='tomorrow'&&d.follow!==addDays(todayStr(),1))return;
+if(f==='week'&&!(d.follow>=todayStr()&&d.follow<=addDays(todayStr(),7)))return;
+if(f==='30'&&!(d.follow>=todayStr()&&d.follow<=addDays(todayStr(),30)))return;
+fh+=card(d,i,false);
+});
+document.getElementById('followList').innerHTML=fh||'No follow-up';
+// Paid + Auto Expired
+let ph='';let eh='';
+data.forEach((d,i)=>{
+if(d.status==='paid'&&d.expiry&&d.expiry<todayStr()){d.status='expired';d.comments.push(todayStr()+' : Membership Expired');}
+});
+localStorage.setItem('gowri2',JSON.stringify(data));
+let pq=(document.getElementById('searchPaid').value||'').toLowerCase();
+data.forEach((d,i)=>{
+if(d.status==='paid'){
+if(pq&&(d.name+' '+d.p1+' '+d.p2+' '+d.p3).toLowerCase().indexOf(pq)===-1)return;
+ph+=card(d,i,true);
+}
+if(d.status==='expired') eh+=card(d,i,false);
+});
+document.getElementById('paidList').innerHTML=ph||'No paid profiles';
+document.getElementById('expiredList').innerHTML=eh||'No expired profiles';
+}
+render();
+</script></body></html>
