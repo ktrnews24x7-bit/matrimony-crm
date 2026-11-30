@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gowri Matrimony CRM</title>
+<style>
+:root{--navy:#14213d;--blue:#3157d5;--bg:#f4f6fb;--ink:#182230;--muted:#697586;--line:#e5e9f2;--green:#138a58;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px}.sub{font-size:12px;color:#cbd5e1;margin-top:3px}
+header button{background:#fff;color:var(--navy);border:0;border-radius:9px;padding:9px 13px;font-weight:700}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 68px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:16px 10px}
+nav button{display:block;width:100%;text-align:left;padding:12px;border:0;background:transparent;border-radius:9px;color:#344054;margin:3px 0;font-size:14px;cursor:pointer}
+nav button.active,nav button:hover{background:#edf1ff;color:var(--blue);font-weight:700}
+main{padding:24px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:25px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:13px;margin-bottom:20px}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}
+.metric{font-size:27px;font-weight:800;margin-top:8px}.metric-label{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;background:var(--blue);color:white;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf1ff;color:var(--blue)}.btn.gray{background:#eef0f4;color:#344054}
+input,select,textarea{width:100%;border:1px solid #d8deea;border-radius:8px;padding:10px;font:inherit;background:white;color:var(--ink)}
+label{font-size:12px;color:#475467;font-weight:700;display:block;margin:10px 0 5px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}th{color:#667085;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#edf1ff;color:#3157d5;font-size:11px;font-weight:700}.pill.green{background:#e7f7ef;color:#138a58}.pill.amber{background:#fff4df;color:#9a6700}
+.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#10182888;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal.show{display:flex}.dialog{background:#fff;border-radius:15px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.dialog h2{margin:0 0 8px}
+.toast{position:fixed;bottom:18px;right:18px;background:#14213d;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:9}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:7px;overflow:auto}nav{display:flex;min-width:max-content}nav button{width:auto;margin:2px}main{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.formgrid{grid-template-columns:1fr}.cards{gap:8px}.card{padding:12px}.metric{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">♥ Gowri Matrimony CRM</div><div class="sub">Lead management · Memberships · Matching · Agent performance</div></div><button onclick="exportData()">Export CRM data</button></header>
+<div class="layout">
+<aside><nav id="nav">
+<button class="active" data-page="dashboard">▦ Dashboard</button>
+<button data-page="leads">♙ Leads</button>
+<button data-page="followups">◷ Follow-ups</button>
+<button data-page="paid">✓ Paid files</button>
+<button data-page="matching">♡ Matching</button>
+<button data-page="agents">★ Agent points</button>
+<button data-page="invoices">▤ Invoices</button>
+</nav></aside>
+<main>
+<section id="dashboard" class="page">
+<div class="pagehead"><div><h1>Dashboard</h1><div class="muted">Your CRM overview</div></div><button class="btn" onclick="openLead()">+ Add lead</button></div>
+<div class="cards">
+<div class="card"><div class="metric-label">Today's leads</div><div class="metric" id="todayCount">0</div></div>
+<div class="card"><div class="metric-label">Yesterday's leads</div><div class="metric" id="yesterdayCount">0</div></div>
+<div class="card"><div class="metric-label">Total leads</div><div class="metric" id="totalCount">0</div></div>
+<div class="card"><div class="metric-label">Paid memberships</div><div class="metric" id="paidCount">0</div></div>
+</div>
+<div class="panel"><h3>Recent leads</h3><div id="recentLeads"></div></div>
+</section>
+<section id="leads" class="page hidden">
+<div class="pagehead"><div><h1>Leads</h1><div class="muted">Create, search and manage customer enquiries</div></div><button class="btn" onclick="openLead()">+ Add lead</button></div>
+<div class="panel" style="margin-bottom:14px"><input id="leadSearch" placeholder="Search by name, phone or lead number..." oninput="renderLeads()"></div>
+<div class="tablewrap"><table><thead><tr><th>Lead no.</th><th>Name / phone</th><th>Status</th><th>Agent</th><th>Actions</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+</section>
+<section id="followups" class="page hidden">
+<div class="pagehead"><div><h1>Follow-ups</h1><div class="muted">Upcoming and completed follow-up tasks</div></div></div>
+<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Due date</th><th>Agent</th><th>Note</th><th>Status</th><th>Action</th></tr></thead><tbody id="followRows"></tbody></table></div>
+</section>
+<section id="paid" class="page hidden">
+<div class="pagehead"><div><h1>Paid files</h1><div class="muted">Memberships created after payment verification</div></div></div>
+<div class="tablewrap"><table><thead><tr><th>Registration</th><th>Customer</th><th>Phone</th><th>Amount</th><th>Agent</th><th>Invoice</th></tr></thead><tbody id="paidRows"></tbody></table></div>
+</section>
+<section id="matching" class="page hidden">
+<div class="pagehead"><div><h1>Matching</h1><div class="muted">Basic profile search and match suggestions</div></div></div>
+<div class="panel"><div class="formgrid"><div><label>Search member name / registration</label><input id="matchSearch" oninput="renderMatches()" placeholder="Enter name or registration number"></div><div><label>Gender</label><select id="matchGender" onchange="renderMatches()"><option value="">Any</option><option>MALE</option><option>FEMALE</option></select></div></div></div>
+<div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Registration</th><th>Name</th><th>Gender</th><th>Age</th><th>City</th><th>Potential match</th></tr></thead><tbody id="matchRows"></tbody></table></div>
+</section>
+<section id="agents" class="page hidden">
+<div class="pagehead"><div><h1>Agent points</h1><div class="muted">Admin-configurable points per paid membership</div></div><button class="btn secondary" onclick="setPoints()">Set points rule</button></div>
+<div class="panel" style="margin-bottom:14px">Current reward: <b id="pointRule">100</b> points per paid membership (demo setting)</div>
+<div class="tablewrap"><table><thead><tr><th>Agent</th><th>Converted memberships</th><th>Total points</th></tr></thead><tbody id="agentRows"></tbody></table></div>
+</section>
+<section id="invoices" class="page hidden">
+<div class="pagehead"><div><h1>Invoices</h1><div class="muted">Invoices generated for paid memberships</div></div></div>
+<div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Phone</th><th>Amount</th><th>Date</th><th>Print</th></tr></thead><tbody id="invoiceRows"></tbody></table></div>
+</section>
+</main></div>
+<div class="modal" id="leadModal"><div class="dialog"><h2 id="leadModalTitle">Add new lead</h2><div class="formgrid">
+<div><label>Customer name *</label><input id="fName" required></div><div><label>Phone number *</label><input id="fPhone" required inputmode="tel"></div>
+<div><label>Age</label><input id="fAge" type="number" min="18"></div><div><label>Gender</label><select id="fGender"><option value="">Select</option><option>MALE</option><option>FEMALE</option><option>OTHER</option></select></div>
+<div><label>City / location</label><input id="fCity"></div><div><label>Education</label><input id="fEducation"></div>
+<div><label>Assigned agent</label><input id="fAgent" placeholder="Agent name"></div><div><label>Lead source</label><select id="fSource"><option>Phone call</option><option>Website</option><option>Walk-in</option><option>Referral</option><option>Advertisement</option></select></div>
+<div><label>Status</label><select id="fStatus"><option>NEW</option><option>CONTACTED</option><option>FOLLOW_UP</option><option>INTERESTED</option><option>LOST</option></select></div><div><label>Follow-up date</label><input id="fFollow" type="date"></div>
+</div><div class="actions" style="margin-top:18px"><button class="btn" onclick="saveLead()">Save lead</button><button class="btn gray" onclick="closeModal()">Cancel</button></div></div></div>
+<div class="modal" id="payModal"><div class="dialog"><h2>Convert lead to paid file</h2><p class="muted" id="payCustomer"></p><label>Payment amount (₹)</label><input id="payAmount" type="number" min="1" value="2000"><label>Payment method</label><select id="payMethod"><option>UPI</option><option>Cash</option><option>Bank transfer</option><option>Card</option></select><div class="actions" style="margin-top:18px"><button class="btn" onclick="confirmPayment()">Confirm payment & create invoice</button><button class="btn gray" onclick="closePay()">Cancel</button></div><p class="muted">Demo only: this records a locally confirmed payment; it does not collect or verify real money.</p></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='gowri_crm_demo_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"leads":[],"memberships":[],"invoices":[],"pointRule":100}');
+let editingId=null,payingId=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function todayKey(d=new Date()){return d.toISOString().slice(0,10)}
+function nav(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));renderAll()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+function openLead(id=null){editingId=id;let l=db.leads.find(x=>x.id===id)||{};$('leadModalTitle').textContent=id?'Edit lead':'Add new lead';$('fName').value=l.name||'';$('fPhone').value=l.phone||'';$('fAge').value=l.age||'';$('fGender').value=l.gender||'';$('fCity').value=l.city||'';$('fEducation').value=l.education||'';$('fAgent').value=l.agent||'';$('fSource').value=l.source||'Phone call';$('fStatus').value=l.status||'NEW';$('fFollow').value=l.followDate||'';$('leadModal').classList.add('show')}
+function closeModal(){$('leadModal').classList.remove('show')}
+function saveLead(){let name=$('fName').value.trim(),phone=$('fPhone').value.trim();if(!name||!phone){toast('Name and phone are required');return}if(!/^[+0-9() -]{7,20}$/.test(phone)){toast('Please check the phone number');return}
+let obj={id:editingId||crypto.randomUUID(),number:editingId?db.leads.find(x=>x.id===editingId).number:'GWL'+String(Date.now()).slice(-7),name,phone,age:$('fAge').value,gender:$('fGender').value,city:$('fCity').value,education:$('fEducation').value,agent:$('fAgent').value.trim()||'Unassigned',source:$('fSource').value,status:$('fStatus').value,followDate:$('fFollow').value,createdAt:editingId?db.leads.find(x=>x.id===editingId).createdAt:new Date().toISOString()};
+if(editingId)db.leads=db.leads.map(x=>x.id===editingId?obj:x);else db.leads.unshift(obj);closeModal();persist();toast('Lead saved')}
+function renderLeads(){let q=($('leadSearch')?.value||'').toLowerCase();let rows=db.leads.filter(l=>[l.name,l.phone,l.number].join(' ').toLowerCase().includes(q));$('leadRows').innerHTML=rows.map(l=>`<tr><td>${esc(l.number)}</td><td><b>${esc(l.name)}</b><br><span class="muted">${esc(l.phone)}</span></td><td><span class="pill ${l.status==='CONVERTED'?'green':''}">${esc(l.status)}</span></td><td>${esc(l.agent)}</td><td><div class="actions"><button class="btn secondary" onclick="openLead('${l.id}')">Edit</button><a class="btn gray" href="tel:${encodeURIComponent(l.phone)}">Call</a>${l.status!=='CONVERTED'?`<button class="btn" onclick="openPay('${l.id}')">Paid</button>`:''}${l.followDate?`<button class="btn gray" onclick="addFollow('${l.id}')">Follow-up</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No leads found. Add your first lead.</td></tr>'}
+function addFollow(id){let l=db.leads.find(x=>x.id===id);let note=prompt('Follow-up note for '+l.name+':');if(note===null)return;let date=prompt('Follow-up date (YYYY-MM-DD):',todayKey());if(!date)return;l.followDate=date;l.followNote=note;l.status='FOLLOW_UP';persist();toast('Follow-up saved')}
+function renderFollow(){let rows=db.leads.filter(l=>l.followDate);$('followRows').innerHTML=rows.map(l=>`<tr><td>${esc(l.name)}<br><span class="muted">${esc(l.phone)}</span></td><td>${esc(l.followDate)}</td><td>${esc(l.agent)}</td><td>${esc(l.followNote||'—')}</td><td><span class="pill ${l.followDone?'green':'amber'}">${l.followDone?'COMPLETED':'PENDING'}</span></td><td><button class="btn secondary" onclick="completeFollow('${l.id}')">Complete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No follow-ups scheduled yet.</td></tr>'}
+function completeFollow(id){let l=db.leads.find(x=>x.id===id);l.followDone=true;persist()}
+function openPay(id){payingId=id;let l=db.leads.find(x=>x.id===id);$('payCustomer').textContent=l.name+' · '+l.phone;$('payModal').classList.add('show')}
+function closePay(){$('payModal').classList.remove('show')}
+function confirmPayment(){let l=db.leads.find(x=>x.id===payingId);if(!l)return;let amount=Number($('payAmount').value);if(!(amount>0)){toast('Enter a valid amount');return}if(db.memberships.some(m=>m.leadId===l.id)){toast('This lead is already converted');return}
+let reg='GWM'+String(Date.now()).slice(-8),inv='INV'+String(Date.now()).slice(-8),m={id:crypto.randomUUID(),leadId:l.id,reg,name:l.name,phone:l.phone,agent:l.agent,amount,method:$('payMethod').value,date:new Date().toISOString()};
+db.memberships.unshift(m);db.invoices.unshift({id:crypto.randomUUID(),number:inv,membershipId:m.id,amount,date:m.date});l.status='CONVERTED';l.registration=reg;closePay();persist();toast('Paid file and invoice created')}
+function renderPaid(){$('paidRows').innerHTML=db.memberships.map(m=>`<tr><td><b>${esc(m.reg)}</b></td><td>${esc(m.name)}</td><td>${esc(m.phone)}</td><td>₹${m.amount.toLocaleString('en-IN')}</td><td>${esc(m.agent)}</td><td>${esc(db.invoices.find(i=>i.membershipId===m.id)?.number||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No paid files yet.</td></tr>'}
+function setPoints(){let n=prompt('Points awarded per paid membership:',db.pointRule);if(n===null)return;if(!Number.isInteger(Number(n))||Number(n)<0){toast('Enter a whole number');return}db.pointRule=Number(n);persist();toast('Points rule updated')}
+function renderAgents(){let agents={};db.memberships.forEach(m=>{agents[m.agent]??=0;agents[m.agent]++});$('agentRows').innerHTML=Object.entries(agents).map(([a,c])=>`<tr><td>${esc(a)}</td><td>${c}</td><td><b>${c*db.pointRule}</b></td></tr>`).join('')||'<tr><td colspan="3" class="empty">Points will appear after memberships are recorded.</td></tr>';$('pointRule').textContent=db.pointRule}
+function renderInvoices(){$('invoiceRows').innerHTML=db.invoices.map(i=>{let m=db.memberships.find(x=>x.id===i.membershipId);return `<tr><td>${esc(i.number)}</td><td>${esc(m?.name||'')}</td><td>${esc(m?.phone||'')}</td><td>₹${i.amount.toLocaleString('en-IN')}</td><td>${new Date(i.date).toLocaleDateString()}</td><td><button class="btn secondary" onclick="printInvoice('${i.id}')">Print</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No invoices yet.</td></tr>'}
+function printInvoice(id){let i=db.invoices.find(x=>x.id===id),m=db.memberships.find(x=>x.id===i.membershipId);let w=window.open('','_blank');if(!w){toast('Allow pop-ups to print invoices');return}w.document.write(`<h1>Gowri Matrimony</h1><h2>Invoice ${esc(i.number)}</h2><p>Date: ${new Date(i.date).toLocaleDateString()}</p><p>Customer: ${esc(m.name)}</p><p>Phone: ${esc(m.phone)}</p><p>Registration: ${esc(m.reg)}</p><h2>Total: ₹${m.amount.toLocaleString('en-IN')}</h2><p>Payment method: ${esc(m.method)}</p>`);w.document.close();w.print()}
+function renderMatches(){let q=($('matchSearch')?.value||'').toLowerCase(),g=$('matchGender')?.value||'';let members=db.memberships.filter(m=>{let l=db.leads.find(x=>x.id===m.leadId);return [m.name,m.reg,m.phone].join(' ').toLowerCase().includes(q)&&(!g||l?.gender===g)});$('matchRows').innerHTML=members.map(m=>{let l=db.leads.find(x=>x.id===m.leadId);let opposite= db.memberships.filter(x=>x.id!==m.id&&db.leads.find(y=>y.id===x.leadId)?.gender!==l?.gender).length;return `<tr><td>${esc(m.reg)}</td><td>${esc(m.name)}</td><td>${esc(l?.gender||'—')}</td><td>${esc(l?.age||'—')}</td><td>${esc(l?.city||'—')}</td><td>${opposite} opposite-gender profiles in demo</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No paid profiles found.</td></tr>'}
+function renderDashboard(){let t=todayKey(),y=todayKey(new Date(Date.now()-86400000));$('todayCount').textContent=db.leads.filter(l=>l.createdAt.slice(0,10)===t).length;$('yesterdayCount').textContent=db.leads.filter(l=>l.createdAt.slice(0,10)===y).length;$('totalCount').textContent=db.leads.length;$('paidCount').textContent=db.memberships.length;$('recentLeads').innerHTML=db.leads.slice(0,6).map(l=>`<p><b>${esc(l.name)}</b> · ${esc(l.phone)} <span class="pill">${esc(l.status)}</span></p>`).join('')||'<div class="empty">No leads yet. Use Add lead to get started.</div>'}
+function renderAll(){renderDashboard();renderLeads();renderFollow();renderPaid();renderAgents();renderInvoices();renderMatches()}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gowri-crm-demo-data.json';a.click();URL.revokeObjectURL(a.href)}
+renderAll();
+</script>
+</body></html>
