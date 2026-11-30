@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gowri Matrimony CRM</title>
+<style>
+body{font-family:Arial;background:#fff5f5;margin:0;padding:15px}
+h1{color:#b91c1c;text-align:center}
+.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 10px #ddd;margin-bottom:15px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{background:#b91c1c;color:white;border:0;padding:12px;width:100%;border-radius:8px;font-size:16px}
+.profile{border:1px solid #eee;padding:10px;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>🌸 Gowri Matrimony CRM</h1>
+<div class="card">
+<h3>Add New Profile</h3>
+<input id="name" placeholder="Full Name">
+<input id="age" type="number" placeholder="Age">
+<select id="gender"><option>Male</option><option>Female</option></select>
+<input id="phone" placeholder="Phone Number">
+<input id="city" placeholder="City">
+<textarea id="notes" placeholder="Education, Job, Notes"></textarea>
+<button onclick="add()">Save Profile</button>
+</div>
+<div class="card">
+<h3>Search</h3>
+<input id="search" placeholder="Search name / city" oninput="show()">
+<div id="list"></div>
+</div>
+<script>
+let data=JSON.parse(localStorage.getItem('gowri')||'[]');
+function add(){
+let n=document.getElementById('name').value;
+if(!n) return alert('Name dalo');
+data.push({name:n,age:document.getElementById('age').value,gender:document.getElementById('gender').value,phone:document.getElementById('phone').value,city:document.getElementById('city').value,notes:document.getElementById('notes').value});
+localStorage.setItem('gowri',JSON.stringify(data));
+alert('Saved!');show();
+}
+function show(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let h='';
+data.filter(d=>(d.name+d.city).toLowerCase().includes(q)).forEach((d,i)=>{
+h+=`<div class="profile"><b>${d.name}</b> - ${d.age} yrs, ${d.gender}<br>📍 ${d.city} | 📞 ${d.phone}<br>${d.notes}</div>`;
+});
+document.getElementById('list').innerHTML=h||'No profiles yet';
+}
+show();
+</script>
+</body>
+</html>
