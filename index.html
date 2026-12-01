@@ -2,196 +2,79 @@
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gowri Matrimony CRM</title>
 <style>
-body{font-family:Arial;background:#fff5f5;margin:0;padding:12px}
-h1{color:#b91c1c;text-align:center;font-size:22px}
-.tabs{display:flex;gap:5px;overflow:auto}
-.tab{flex:1;white-space:nowrap;background:#ddd;border:0;padding:10px;border-radius:8px}
-.tab.active{background:#b91c1c;color:#fff}
-.card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 2px 10px #ddd;margin:10px 0}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:10px}h1{color:#b91c1c;text-align:center;font-size:22px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}.tab{flex:1;background:#ddd;border:0;padding:10px;border-radius:8px;min-width:65px}.tab.active{background:#b91c1c;color:#fff}
+.card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 2px 8px #ccc;margin:10px 0}
 input,select,textarea{width:100%;padding:10px;margin:4px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 button{background:#b91c1c;color:#fff;border:0;padding:11px;width:100%;border-radius:8px;margin-top:5px}
-.btn2{background:#1e7e34}.btn3{background:#333}.btn4{background:#e67e22}.btnSmall{width:auto;padding:6px 10px;font-size:13px}
-.profile{border:1px solid #eee;padding:11px;border-radius:10px;margin-top:10px;background:#fffafa}
-label{font-size:12px;color:#666;font-weight:bold}
-.overdue{border:2px solid red}.today{border:2px solid green}
-small{color:#666}
+label{font-size:12px;color:#666;font-weight:bold}.chk{width:auto!important;margin-right:6px}
+.profile{border:1px solid #eee;border-radius:12px;margin-top:12px;overflow:hidden;background:#fff}
+.sec{padding:12px;border-bottom:1px solid #eee}.sec:last-child{border-bottom:0}.secLead{background:#fffafa}.secFollow{background:#f0f7ff}.secCall{background:#eaffef}
+.secTitle{font-weight:bold;font-size:14px;margin-bottom:6px;color:#b91c1c}.row{display:flex;gap:6px}.row button{flex:1;padding:9px;font-size:13px}
+.bView{background:#0d6efd}.bEdit{background:#e67e22}.bDel{background:#333}.bCall{background:#1e7e34;padding:12px;font-size:15px}.bPaid{background:#7b2ff7}.bComment{background:#0d6efd}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #eee;padding:6px;text-align:left}
+.badge{background:#ffe8e8;color:#b91c1c;padding:3px 8px;border-radius:20px;font-size:12px}
+.dash{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.dash div{background:#fff;padding:10px;border-radius:10px;text-align:center;box-shadow:0 1px 4px #ccc}.dash b{font-size:20px;color:#b91c1c}
+#loginBox{max-width:400px;margin:40px auto}#viewBox{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:15px}
+#viewInner{background:#fff;width:100%;max-width:450px;border-radius:14px;padding:16px;max-height:90vh;overflow:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 12px;border-radius:10px}
 </style></head><body>
-<h1>🌸 Gowri Matrimony CRM</h1>
-<div class="tabs">
-<button class="tab active" onclick="tab('leads',this)">1. Leads</button>
-<button class="tab" onclick="tab('follow',this)">2. Follow-Up</button>
-<button class="tab" onclick="tab('paid',this)">3. Paid Profile</button>
-<button class="tab" onclick="tab('expired',this)">4. Expired</button>
-</div>
-
-<div id="leadsSec">
-<div class="card"><h3>Add / Edit Lead</h3>
-<label>Name</label><input id="f_name" placeholder="Full Name">
-<label>Age</label><input id="f_age" type="number">
-<label>Gender</label><select id="f_gender"><option>Male</option><option>Female</option></select>
-<label>Star</label><input id="f_star" placeholder="Ex: Ashwini, Rohini">
-<label>Rasi</label><input id="f_rasi" placeholder="Ex: Mesham, Rishabam">
-<label>Caste</label><input id="f_caste">
-<label>Religion</label><select id="f_religion"><option>Hindu</option><option>Christian</option><option>Muslim</option><option>Other</option></select>
-<label>Education</label><input id="f_edu">
-<label>Marital Status</label><select id="f_marital"><option>Unmarried</option><option>Divorced</option><option>Widowed</option><option>Separated</option></select>
-<label>Place</label><input id="f_place">
-<label>State</label><select id="f_state"><option>Tamil Nadu</option><option>Kerala</option><option>Karnataka</option><option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option><option>Delhi</option><option>Other</option></select>
-<label>Work</label><input id="f_work">
-<label>Income</label><input id="f_income" placeholder="Ex: 30000/month">
-<label>Phone 1 (Main)</label><input id="f_p1">
-<label>Phone 2</label><input id="f_p2">
-<label>Phone 3</label><input id="f_p3">
-<label>Next Follow-Up Date</label><input id="f_follow" type="date">
-<label>Comment</label><textarea id="f_comment" placeholder="Call panniten..."></textarea>
-<button onclick="saveLead()">Save Lead</button>
-<input type="hidden" id="editIdx" value="-1">
-</div>
-<div class="card"><h3>Leads - <span id="leadCount">0</span></h3>
-<input id="searchLead" placeholder="Search Name / Phone / Caste / Place" oninput="render()">
-<div id="leadList"></div></div>
-</div>
-
-<div id="followSec" style="display:none">
-<div class="card"><h3>Follow-Up</h3>
-<select id="followFilter" onchange="render()"><option value="all">All Follow-Up</option><option value="overdue">🔴 Overdue Follow-Up</option><option value="today">🟢 Today Follow-Up</option><option value="tomorrow">Tomorrow Follow-Up</option><option value="week">Next 7 Days</option><option value="30">Within 30 Days</option></select>
-<input id="followDate" type="date" onchange="render()"><small>Date wise dekhne ke liye date select karo</small>
-<div id="followList"></div></div>
-</div>
-
-<div id="paidSec" style="display:none">
-<div class="card"><h3>Paid Profile Search</h3>
-<input id="searchPaid" placeholder="Search by Name / Phone" oninput="render()">
-<div id="paidList"></div></div>
-</div>
-
-<div id="expiredSec" style="display:none">
-<div class="card"><h3>Expired Profiles</h3><div id="expiredList"></div></div>
-</div>
-
+<div id="loginBox" class="card"><h1>🌸 Gowri Matrimony CRM</h1><h3 style="text-align:center">Login</h3><label>Phone</label><input id="loginPhone" type="tel" placeholder="9999999999"><label>Password</label><input id="loginPass" type="password" placeholder="1234"><button onclick="doLogin()">Login</button><p style="font-size:12px;text-align:center;color:#666">Admin: 9999999999 / 1234</p></div>
+<div id="app" style="display:none">
+<div class="topbar"><span>👤 <b id="whoIs"></b> <small id="whoRole"></small></span><button onclick="logout()" style="width:auto;padding:7px 12px">Logout</button></div><h1>🌸 Gowri Matrimony CRM</h1>
+<div class="dash" id="dash"></div>
+<div class="tabs"><button class="tab active" id="tabLeads" onclick="tab('leads',this)">Leads</button><button class="tab" id="tabFollow" onclick="tab('follow',this)">Follow-Up</button><button class="tab" id="tabPaid" onclick="tab('paid',this)">Paid</button><button class="tab" id="tabExpired" onclick="tab('expired',this)">Expired</button><button class="tab" id="tabUsers" onclick="tab('users',this)">👥 Users</button></div>
+<div id="leadsSec"><div class="card"><h3>Add / Edit Lead</h3>
+<label>Name</label><input id="f_name"><label>Age</label><input id="f_age" type="number"><label>Gender</label><select id="f_gender"><option>Male</option><option>Female</option></select><label>Caste</label><input id="f_caste"><label>Religion</label><select id="f_religion"><option>Hindu</option><option>Christian</option><option>Muslim</option><option>Other</option></select><label>Education</label><input id="f_edu"><label>Marital</label><select id="f_marital"><option>Unmarried</option><option>Divorced</option><option>Widowed</option><option>Separated</option></select><label>Star</label><input id="f_star"><label>Rasi</label><input id="f_rasi"><label>Place</label><input id="f_place"><label>State</label><input id="f_state" value="Tamil Nadu"><label>Branch</label><select id="f_branch"><option>Pedappai</option><option>Chennai</option><option>Coimbatore</option><option>Madurai</option><option>Salem</option><option>Trichy</option><option>Other</option></select><label>Work</label><input id="f_work"><label>Income</label><input id="f_income"><label>Phone 1</label><input id="f_p1" type="tel"><label>Phone 2</label><input id="f_p2" type="tel"><label>Phone 3</label><input id="f_p3" type="tel"><label>Inquiry Date</label><input id="f_inquiry" type="date"><label>Assigned To</label><select id="f_assigned"></select><label>Next Follow-Up</label><input id="f_follow" type="date"><label>Comment</label><textarea id="f_comment"></textarea><input type="hidden" id="editIdx" value="-1"><button onclick="saveLead()">Save Lead</button></div>
+<div class="card"><h3>Leads - <span id="leadCount">0</span></h3><input id="searchLead" placeholder="Search Name / Phone / Caste / Place" oninput="render()"><div id="leadList"></div></div></div>
+<div id="followSec" style="display:none"><div class="card"><h3>Follow-Up</h3><select id="followFilter" onchange="render()"><option value="all">All</option><option value="overdue">Overdue</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="week">Next 7 Days</option><option value="30">Within 30 Days</option></select><input id="followDate" type="date" onchange="render()"><div id="followList"></div></div></div>
+<div id="paidSec" style="display:none"><div class="card"><h3>Paid Profile - No Follow-Up</h3><input id="searchPaid" placeholder="Search Name / Phone" oninput="render()"><div id="paidList"></div></div></div>
+<div id="expiredSec" style="display:none"><div class="card"><h3>Expired</h3><div id="expiredList"></div></div></div>
+<div id="usersSec" style="display:none"><div class="card"><h3>👥 Create User + Access</h3><label>User Name</label><input id="u_name"><label>Phone (Login ID)</label><input id="u_phone" type="tel"><label>Password</label><input id="u_pass"><label>Role</label><select id="u_role"><option>Staff</option><option>Admin</option></select><label>Branch</label><select id="u_branch"><option>Pedappai</option><option>Chennai</option><option>Coimbatore</option><option>Madurai</option><option>Salem</option><option>Trichy</option><option>Other</option></select>
+<label>Access - Tick karo kya dena hai:</label><br>
+<input type="checkbox" class="chk" id="a_leads" checked> Leads <input type="checkbox" class="chk" id="a_follow" checked> Follow-Up <input type="checkbox" class="chk" id="a_paid"> Paid Profile <input type="checkbox" class="chk" id="a_expired"> Expired <input type="checkbox" class="chk" id="a_users"> Users
+<br><label style="color:#b91c1c">Staff ko sirf apne Assigned Leads dikhenge. Admin ko sab dikhenge.</label>
+<button onclick="createUser()">Create User</button></div><div class="card"><h3>All Users</h3><div id="userList"></div></div></div>
+</div><div id="viewBox" onclick="if(event.target==this)closeView()"><div id="viewInner"></div></div>
 <script>
-let data=JSON.parse(localStorage.getItem('gowri2')||'[]');
-function todayStr(d){d=d||new Date();return d.toISOString().slice(0,10)}
-function addDays(date,n){let d=new Date(date);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function saveLead(){
-let idx=document.getElementById('editIdx').value;
-let c=document.getElementById('f_comment').value;
-let obj={name:v('f_name'),age:v('f_age'),gender:v('f_gender'),star:v('f_star'),rasi:v('f_rasi'),caste:v('f_caste'),religion:v('f_religion'),edu:v('f_edu'),marital:v('f_marital'),place:v('f_place'),state:v('f_state'),work:v('f_work'),income:v('f_income'),p1:v('f_p1'),p2:v('f_p2'),p3:v('f_p3'),follow:v('f_follow'),comments:[],plan:'',planDate:'',expiry:'',invoice:'',prefAgeFrom:'',prefAgeTo:'',prefCaste:'',prefReligion:'',prefPlace:'',sent:[],status:'lead'};
-if(!obj.name||!obj.p1) return alert('Name + Phone 1 must');
-if(idx!=='-1'){let old=data[idx];obj.comments=old.comments;obj.plan=old.plan;obj.planDate=old.planDate;obj.expiry=old.expiry;obj.invoice=old.invoice;obj.prefAgeFrom=old.prefAgeFrom;obj.prefAgeTo=old.prefAgeTo;obj.prefCaste=old.prefCaste;obj.prefReligion=old.prefReligion;obj.prefPlace=old.prefPlace;obj.sent=old.sent||[];obj.status=old.status;data[idx]=obj;}
-else data.unshift(obj);
-if(c) obj.comments.push(todayStr()+' : '+c);
-localStorage.setItem('gowri2',JSON.stringify(data));
-document.querySelectorAll('input,textarea').forEach(e=>{if(e.id!=='editIdx')e.value=''});document.getElementById('editIdx').value='-1';
-alert('Saved');render();
-}
+let data=JSON.parse(localStorage.getItem('gowri3')||'[]');
+let users=JSON.parse(localStorage.getItem('gowri_users')||'[]');
+let calls=JSON.parse(localStorage.getItem('gowri_calls')||'[]');
+if(users.length===0){users=[{name:'Admin',phone:'9999999999',pass:'1234',role:'Admin',branch:'Pedappai',access:{leads:1,follow:1,paid:1,expired:1,users:1}}];localStorage.setItem('gowri_users',JSON.stringify(users));}
+let current=JSON.parse(localStorage.getItem('gowri_login')||'null');
+function t(d){return (d||new Date()).toISOString().slice(0,10)}
+function addD(date,n){let d=new Date(date);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function v(id){return document.getElementById(id).value.trim()}
-function tab(name,btn){['leadsSec','followSec','paidSec','expiredSec'].forEach(s=>document.getElementById(s).style.display='none');document.getElementById(name+'Sec').style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
-function addComment(i){
-let c=prompt('Add Comment / Follow-up note:');if(!c)return;
-let f=prompt('Next Follow-up Date (YYYY-MM-DD):',data[i].follow||todayStr());if(f)data[i].follow=f;
-data[i].comments.push(todayStr()+' : '+c);localStorage.setItem('gowri2',JSON.stringify(data));render();
-}
-function makePaid(i){
-let plan=prompt('Plan select karo: 2000 / 3000 / 5000', '2000');if(!['2000','3000','5000'].includes(plan))return alert('2000,3000 ya 5000 likho');
-let days=plan==='2000'?90:150;
-let s=todayStr();let e=addDays(s,days);
-let inv='GOWRI-'+Date.now().toString().slice(-6);
-let af=prompt('Partner Preference - From Age','21');let at=prompt('Partner Preference - To Age','30');
-let pc=prompt('Partner Preference - Caste (Any ke liye blank)','');let pr=prompt('Partner Preference - Religion','Hindu');let pp=prompt('Partner Preference - Place','');
-data[i].plan=plan;data[i].planDate=s;data[i].expiry=e;data[i].invoice=inv;data[i].prefAgeFrom=af;data[i].prefAgeTo=at;data[i].prefCaste=pc;data[i].prefReligion=pr;data[i].prefPlace=pp;data[i].status='paid';
-data[i].comments.push(s+' : Membership Started - Rs.'+plan+' Invoice: '+inv+' Expiry: '+e);
-localStorage.setItem('gowri2',JSON.stringify(data));
-alert('INVOICE GENERATED!\nInvoice: '+inv+'\nPlan: Rs.'+plan+'\nStart: '+s+'\nExpiry: '+e);
-render();
-}
-function markSent(i,j){
-if(!confirm('Ye profile bhej diya? Sent me add karein?'))return;
-data[i].sent.push(j);localStorage.setItem('gowri2',JSON.stringify(data));render();
-}
-function suitable(d){
-let list=[];
-data.forEach((x,idx)=>{
-if(idx===data.findIndex(y=>y===d))return;
-if(x.status==='expired')return;
-if(d.sent && d.sent.includes(idx))return;
-if(d.prefAgeFrom && x.age && (parseInt(x.age)<parseInt(d.prefAgeFrom)||parseInt(x.age)>parseInt(d.prefAgeTo)))return;
-if(d.prefCaste && x.caste.toLowerCase().indexOf(d.prefCaste.toLowerCase())===-1)return;
-if(d.prefReligion && x.religion!==d.prefReligion)return;
-if(d.prefPlace && x.place.toLowerCase().indexOf(d.prefPlace.toLowerCase())===-1)return;
-if(d.gender===x.gender)return;
-list.push({x,idx});
-});return list;
-}
-function card(d,i,showPaid){
-let cls='';if(d.follow){if(d.follow<todayStr())cls='overdue';if(d.follow===todayStr())cls='today'}
-let hist=(d.comments||[]).map(c=>'<div>• '+c+'</div>').join('');
-let suit=suitable(d);
-let suitHtml='';
-if(showPaid){
-suitHtml=`<b style="color:green">Suitable Profiles: ${suit.length} | Already Sent: ${(d.sent||[]).length}</b><br>`;
-suit.forEach(s=>{
-suitHtml+=`<div style="border:1px dashed #ccc;padding:6px;margin:4px 0">${s.x.name} - ${s.x.age}y, ${s.x.caste}, ${s.x.place}, 📞 ${s.x.p1} <button class="btnSmall btn2" onclick="markSent(${i},${s.idx})">Mark Sent</button></div>`;
-});
-}
-return `<div class="profile ${cls}">
-<b>${d.name}</b> - ${d.age}y, ${d.gender} | ${d.marital}<br>
-⭐ ${d.star} | 🌙 ${d.rasi} | ${d.caste} | ${d.religion}<br>
-🎓 ${d.edu} | 💼 ${d.work} | 💰 ${d.income}<br>
-📍 ${d.place}, ${d.state}<br>
-📞 1: ${d.p1} ${d.p2?'<br>📞 2: '+d.p2:''} ${d.p3?'<br>📞 3: '+d.p3:''}<br>
-📅 Next Follow-Up: <b>${d.follow||'Not set'}</b><br>
-${d.status==='paid'?`💎 <b>PAID - Rs.${d.plan} | Invoice: ${d.invoice}</b><br>📅 Membership: ${d.planDate} to ${d.expiry}<br>👫 Preference: Age ${d.prefAgeFrom}-${d.prefAgeTo}, ${d.prefCaste||'Any Caste'}, ${d.prefReligion}, ${d.prefPlace||'Any Place'}<br>`:''}
-${suitHtml}
-<b>Comment History:</b><div>${hist||'No comments'}</div>
-<button class="btnSmall btn2" onclick="addComment(${i})">+ Comment / Follow-Up</button>
-<button class="btnSmall" onclick="editLead(${i})">Edit</button>
-${d.status!=='paid'?`<button class="btnSmall btn4" onclick="makePaid(${i})">💎 Make Paid + Invoice</button>`:''}
-<button class="btnSmall btn3" onclick="del(${i})">Delete</button>
-</div>`;
-}
-function editLead(i){let d=data[i];['name','age','gender','star','rasi','caste','religion','edu','marital','place','state','work','income','p1','p2','p3','follow'].forEach(k=>document.getElementById('f_'+k).value=d[k]||'');document.getElementById('editIdx').value=i;window.scrollTo(0,0);alert('Ab upar form me edit karke Save Lead dabao')}
-function del(i){if(confirm('Delete?')){data.splice(i,1);localStorage.setItem('gowri2',JSON.stringify(data));render()}}
-function render(){
-let q=(document.getElementById('searchLead').value||'').toLowerCase();
-let leadHtml='';
-data.forEach((d,i)=>{
-if(d.status==='paid'||d.status==='expired')return;
-if(q && (d.name+' '+d.p1+' '+d.p2+' '+d.p3+' '+d.caste+' '+d.place).toLowerCase().indexOf(q)===-1)return;
-leadHtml+=card(d,i,false);
-});
-document.getElementById('leadList').innerHTML=leadHtml||'No leads';
-document.getElementById('leadCount').innerText=data.filter(d=>d.status!=='paid'&&d.status!=='expired').length;
-// Follow
-let f=document.getElementById('followFilter').value;let fd=document.getElementById('followDate').value;
-let fh='';
-data.forEach((d,i)=>{
-if(!d.follow||d.status==='expired')return;
-if(fd && d.follow!==fd)return;
-if(f==='overdue'&&!(d.follow<todayStr()))return;
-if(f==='today'&&d.follow!==todayStr())return;
-if(f==='tomorrow'&&d.follow!==addDays(todayStr(),1))return;
-if(f==='week'&&!(d.follow>=todayStr()&&d.follow<=addDays(todayStr(),7)))return;
-if(f==='30'&&!(d.follow>=todayStr()&&d.follow<=addDays(todayStr(),30)))return;
-fh+=card(d,i,false);
-});
-document.getElementById('followList').innerHTML=fh||'No follow-up';
-// Paid + Auto Expired
-let ph='';let eh='';
-data.forEach((d,i)=>{
-if(d.status==='paid'&&d.expiry&&d.expiry<todayStr()){d.status='expired';d.comments.push(todayStr()+' : Membership Expired');}
-});
-localStorage.setItem('gowri2',JSON.stringify(data));
-let pq=(document.getElementById('searchPaid').value||'').toLowerCase();
-data.forEach((d,i)=>{
-if(d.status==='paid'){
-if(pq&&(d.name+' '+d.p1+' '+d.p2+' '+d.p3).toLowerCase().indexOf(pq)===-1)return;
-ph+=card(d,i,true);
-}
-if(d.status==='expired') eh+=card(d,i,false);
-});
-document.getElementById('paidList').innerHTML=ph||'No paid profiles';
-document.getElementById('expiredList').innerHTML=eh||'No expired profiles';
-}
-render();
+function can(k){if(!current)return false;if(current.role==='Admin')return true;return current.access&&current.access[k]}
+function canSeeLead(d){if(current.role==='Admin')return true;let my=current.name;return (d.assigned||'').indexOf(my)!==-1||d.owner===current.phone}
+function doLogin(){let p=v('loginPhone'),pw=v('loginPass');let u=users.find(x=>x.phone===p&&x.pass===pw);if(!u)return alert('Wrong Phone / Password');current=u;localStorage.setItem('gowri_login',JSON.stringify(u));showApp()}
+function logout(){localStorage.removeItem('gowri_login');current=null;document.getElementById('app').style.display='none';document.getElementById('loginBox').style.display='block'}
+function showApp(){if(!current)return;document.getElementById('loginBox').style.display='none';document.getElementById('app').style.display='block';document.getElementById('whoIs').innerText=current.name;document.getElementById('whoRole').innerText='('+current.role+' - '+current.branch+')';fillAssigned();applyAccess();render()}
+function applyAccess(){let map={leads:'tabLeads',follow:'tabFollow',paid:'tabPaid',expired:'tabExpired',users:'tabUsers'};for(let k in map){document.getElementById(map[k]).style.display=can(k)?'block':'none'};if(!can('leads')&&can('follow')){tab('follow',document.getElementById('tabFollow'))}}
+function createUser(){if(!can('users'))return alert('Sirf Admin');let name=v('u_name'),phone=v('u_phone'),pass=v('u_pass'),role=v('u_role'),branch=v('u_branch');if(!name||!phone||!pass)return alert('Name + Phone + Password');if(users.find(x=>x.phone===phone))return alert('Phone pehle se hai');let access={leads:document.getElementById('a_leads').checked?1:0,follow:document.getElementById('a_follow').checked?1:0,paid:document.getElementById('a_paid').checked?1:0,expired:document.getElementById('a_expired').checked?1:0,users:document.getElementById('a_users').checked?1:0};users.push({name,phone,pass,role,branch,access});localStorage.setItem('gowri_users',JSON.stringify(users));alert('User Ban Gaya: '+name+' / '+phone+' / '+pass);document.getElementById('u_name').value='';document.getElementById('u_phone').value='';document.getElementById('u_pass').value='';fillAssigned();renderUsers()}
+function delUser(i){if(users[i].phone==='9999999999')return alert('Main Admin delete nahi');if(confirm('Delete '+users[i].name+'?')){users.splice(i,1);localStorage.setItem('gowri_users',JSON.stringify(users));fillAssigned();renderUsers()}}
+function fillAssigned(){let s=document.getElementById('f_assigned');s.innerHTML='';users.forEach(u=>{s.innerHTML+=`<option value="${u.name} - ${u.branch}">${u.name} - ${u.branch}</option>`})}
+function renderUsers(){let h='';users.forEach((u,i)=>{let a=u.access||{};h+=`<div class="profile"><div class="sec"><b>${u.name}</b> - ${u.role} - ${u.branch}<br>📞 Login: ${u.phone} | 🔑 ${u.pass}<br>✅ Access: ${a.leads?'Leads ':''}${a.follow?'Follow-Up ':''}${a.paid?'Paid ':''}${a.expired?'Expired ':''}${a.users?'Users ':''}<br>${u.phone!=='9999999999'?`<button class="bDel" style="width:auto" onclick="delUser(${i})">Delete</button>`:''}</div></div>`});document.getElementById('userList').innerHTML=h}
+function saveLead(){let idx=document.getElementById('editIdx').value;let obj={name:v('f_name'),age:v('f_age'),gender:v('f_gender'),caste:v('f_caste'),religion:v('f_religion'),edu:v('f_edu'),marital:v('f_marital'),star:v('f_star'),rasi:v('f_rasi'),place:v('f_place'),state:v('f_state'),branch:v('f_branch'),work:v('f_work'),income:v('f_income'),p1:v('f_p1'),p2:v('f_p2'),p3:v('f_p3'),inquiry:v('f_inquiry')||t(),assigned:v('f_assigned'),follow:v('f_follow'),comments:[],plan:'',planDate:'',expiry:'',invoice:'',prefAgeFrom:'',prefAgeTo:'',prefCaste:'',prefReligion:'',prefPlace:'',sent:[],status:'lead',owner:current.phone};if(!obj.name||!obj.p1)return alert('Name + Phone 1');let c=v('f_comment');if(idx!=='-1'){let o=data[idx];obj.comments=o.comments;obj.plan=o.plan;obj.planDate=o.planDate;obj.expiry=o.expiry;obj.invoice=o.invoice;obj.prefAgeFrom=o.prefAgeFrom;obj.prefAgeTo=o.prefAgeTo;obj.prefCaste=o.prefCaste;obj.prefReligion=o.prefReligion;obj.prefPlace=o.prefPlace;obj.sent=o.sent||[];obj.status=o.status;obj.owner=o.owner||current.phone;data[idx]=obj;}else data.unshift(obj);if(c)obj.comments.push(t()+' : '+c+' (by '+current.name+')');localStorage.setItem('gowri3',JSON.stringify(data));document.querySelectorAll('#leadsSec input,#leadsSec textarea').forEach(e=>{if(e.id!=='editIdx')e.value=''});document.getElementById('editIdx').value='-1';alert('Saved');render()}
+function tab(n,b){let need={leads:'leads',follow:'follow',paid:'paid',expired:'expired',users:'users'}[n];if(!can(need))return alert('Iska Access nahi hai');['leadsSec','followSec','paidSec','expiredSec','usersSec'].forEach(s=>document.getElementById(s).style.display='none');document.getElementById(n+'Sec').style.display='block';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function addComment(i){let c=prompt('Comment:');if(!c)return;let f=prompt('Next Follow-Up Date:',data[i].follow||t());if(f)data[i].follow=f;data[i].comments.push(t()+' : '+c+' (by '+current.name+')');localStorage.setItem('gowri3',JSON.stringify(data));render()}
+function makePaid(i){if(!can('paid'))return alert('Paid Access nahi');let plan=prompt('Plan: 2000 / 3000 / 5000','2000');if(!['2000','3000','5000'].includes(plan))return alert('2000,3000 ya 5000');let days=plan==='2000'?90:150;let s=t();let e=addD(s,days);let inv='GOWRI-'+Date.now().toString().slice(-6);let af=prompt('Partner From Age','21');let at=prompt('Partner To Age','30');let pc=prompt('Partner Caste','');let pr=prompt('Partner Religion','Hindu');let pp=prompt('Partner Place','');data[i].plan=plan;data[i].planDate=s;data[i].expiry=e;data[i].invoice=inv;data[i].prefAgeFrom=af;data[i].prefAgeTo=at;data[i].prefCaste=pc;data[i].prefReligion=pr;data[i].prefPlace=pp;data[i].status='paid';data[i].comments.push(s+' : Paid Rs.'+plan+' Invoice:'+inv+' Expiry:'+e);localStorage.setItem('gowri3',JSON.stringify(data));alert('INVOICE: '+inv+'\nRs.'+plan+'\n'+s+' to '+e);render()}
+function suitable(d){let list=[];data.forEach((x,idx)=>{if(x===d)return;if(x.status==='expired')return;if(d.sent&&d.sent.includes(idx))return;if(d.prefAgeFrom&&x.age&&(parseInt(x.age)<parseInt(d.prefAgeFrom)||parseInt(x.age)>parseInt(d.prefAgeTo)))return;if(d.prefCaste&&x.caste.toLowerCase().indexOf(d.prefCaste.toLowerCase())===-1)return;if(d.prefReligion&&x.religion!==d.prefReligion)return;if(d.prefPlace&&x.place.toLowerCase().indexOf(d.prefPlace.toLowerCase())===-1)return;if(d.gender===x.gender)return;list.push({x,idx})});return list}
+function markSent(i,j){if(!confirm('Profile sent?'))return;data[i].sent.push(j);localStorage.setItem('gowri3',JSON.stringify(data));render()}
+function logCall(i,phone){let st=prompt('Call Result likho:\n1 = Answered\n2 = Missed / No Answer\n3 = Dialing / Busy\n4 = Switch Off','1');let map={'1':'Answered','2':'Missed','3':'Dialing','4':'Switch Off'};let res=map[st]||'Dialing';calls.unshift({date:t(),by:current.name,phone:current.phone,lead:data[i].name,called:phone,result:res,time:new Date().toLocaleTimeString()});localStorage.setItem('gowri_calls',JSON.stringify(calls));let c=prompt('Call ke baad Comment + Next Follow-Up? (blank chhodo to skip)','');if(c){data[i].comments.push(t()+' : CALL '+res+' - '+c+' (by '+current.name+')');localStorage.setItem('gowri3',JSON.stringify(data))}render();return true}
+function card(d,i,showPaid){let hist=(d.comments||[]).map(c=>'<div>• '+c+'</div>').join('');let suitHtml='';if(showPaid){let s=suitable(d);suitHtml=`<b style="color:green">Suitable: ${s.length} | Sent: ${(d.sent||[]).length}</b><br>`;s.forEach(o=>{suitHtml+=`<div style="border:1px dashed #ccc;padding:6px;margin:4px 0">${o.x.name} - ${o.x.age}y, ${o.x.caste}, ${o.x.place} <button style="width:auto" onclick="markSent(${i},${o.idx})">Mark Sent</button></div>`})}
+let followSec=showPaid?'':`<div class="sec secFollow"><div class="secTitle">📅 2. FOLLOW-UP</div>📅 <b>Next:</b> ${d.follow||'Not set'}<br><b>History:</b><div>${hist||'No comments'}</div><button class="bComment" onclick="addComment(${i})">+ Add Follow-Up / Comment</button></div>`;
+return `<div class="profile"><div class="sec secLead"><div class="secTitle">📁 1. LEAD FILE</div><b style="font-size:17px">${d.name}</b> <span class="badge">${d.gender} | ${d.age} yrs</span><table><tr><td><b>Caste</b></td><td>${d.caste}</td></tr><tr><td><b>Education</b></td><td>${d.edu}</td></tr><tr><td><b>Religion</b></td><td>${d.religion}</td></tr><tr><td><b>Place</b></td><td>${d.place}, ${d.state}</td></tr><tr><td><b>Branch</b></td><td>${d.branch}</td></tr><tr><td><b>Inquiry</b></td><td>${d.inquiry||''}</td></tr><tr><td><b>Assigned</b></td><td>👤 ${d.assigned}</td></tr></table>⭐ ${d.star} | 🌙 ${d.rasi} | ${d.marital} | 💼 ${d.work} | 💰 ${d.income}<br>${d.status==='paid'?`💎 <b>PAID Rs.${d.plan} | ${d.invoice}</b><br>📅 ${d.planDate} to ${d.expiry}<br>👫 Pref: ${d.prefAgeFrom}-${d.prefAgeTo}, ${d.prefCaste||'Any'}, ${d.prefReligion}, ${d.prefPlace||'Any'}<br>`:''}${suitHtml}<div class="row"><button class="bView" onclick="viewLead(${i})">👁 View</button><button class="bEdit" onclick="editLead(${i})">✏ Edit</button><button class="bDel" onclick="del(${i})">🗑 Delete</button></div>${d.status!=='paid'?`<button class="bPaid" onclick="makePaid(${i})">💎 Make Paid</button>`:''}</div>${followSec}
+<div class="sec secCall"><div class="secTitle">📞 3. CALL</div>${d.p1?`<a href="tel:${d.p1}" onclick="logCall(${i},'${d.p1}')"><button class="bCall">📞 Call 1 - ${d.p1}</button></a>`:''}${d.p2?`<a href="tel:${d.p2}" onclick="logCall(${i},'${d.p2}')"><button class="bCall">📞 Call 2 - ${d.p2}</button></a>`:''}${d.p3?`<a href="tel:${d.p3}" onclick="logCall(${i},'${d.p3}')"><button class="bCall">📞 Call 3 - ${d.p3}</button></a>`:''}</div></div>`;}
+function viewLead(i){let d=data[i];document.getElementById('viewInner').innerHTML=`<h3>${d.name}</h3><table><tr><td><b>Age</b></td><td>${d.age}</td></tr><tr><td><b>Caste</b></td><td>${d.caste}</td></tr><tr><td><b>Edu</b></td><td>${d.edu}</td></tr><tr><td><b>Place</b></td><td>${d.place}</td></tr><tr><td><b>Assigned</b></td><td>${d.assigned}</td></tr></table><b>History:</b><div>${(d.comments||[]).map(c=>'<div>• '+c+'</div>').join('')}</div><button onclick="closeView()">Close</button>`;document.getElementById('viewBox').style.display='flex'}
+function closeView(){document.getElementById('viewBox').style.display='none'}
+function editLead(i){let d=data[i];if(!canSeeLead(d))return alert('Ye tumhara lead nahi');['name','age','gender','caste','religion','edu','marital','star','rasi','place','state','branch','work','income','p1','p2','p3','inquiry','assigned','follow'].forEach(k=>document.getElementById('f_'+k).value=d[k]||'');document.getElementById('editIdx').value=i;window.scrollTo(0,0);alert('Edit karke Save dabao')}
+function del(i){if(confirm('Delete?')){data.splice(i,1);localStorage.setItem('gowri3',JSON.stringify(data));render()}}
+function render(){if(!current)return;renderUsers();let today=t();let myCalls=calls.filter(c=>c.date===today&&(current.role==='Admin'||c.phone===current.phone));let ans=myCalls.filter(c=>c.result==='Answered').length,miss=myCalls.filter(c=>c.result==='Missed').length,dial=myCalls.filter(c=>c.result==='Dialing').length;let vis=data.filter(d=>canSeeLead(d));let myLeads=vis.filter(d=>d.status!=='paid'&&d.status!=='expired').length;let myFollow=vis.filter(d=>d.follow&&d.status!=='expired').length;
+document.getElementById('dash').innerHTML=`<div><b>${myLeads}</b><br>Total Leads</div><div><b>${myFollow}</b><br>Total Follow-Up</div><div><b>${myCalls.length}</b><br>Aaj Total Calls</div><div><b>${ans}</b><br>✅ Answered</div><div><b>${miss}</b><br>❌ Missed</div><div><b>${dial}</b><br>📞 Dialing</div>`;
+let q=(document.getElementById('searchLead').value||'').toLowerCase();let lh='';data.forEach((d,i)=>{if(!canSeeLead(d))return;if(d.status==='paid'||d.status==='expired')return;if(q&&(d.name+' '+d.p1+' '+d.p2+' '+d.p3+' '+d.caste+' '+d.place).toLowerCase().indexOf(q)===-1)return;lh+=card(d,i,false)});document.getElementById('leadList').innerHTML=lh||'No leads (sirf apne)';document.getElementById('leadCount').innerText=myLeads;
+let f=document.getElementById('followFilter').value;let fd=document.getElementById('followDate').value;let fh='';data.forEach((d,i)=>{if(!canSeeLead(d))return;if(!d.follow||d.status==='expired'||d.status==='paid')return;if(fd&&d.follow!==fd)return;if(f==='overdue'&&!(d.follow<today))return;if(f==='today'&&d.follow!==today)return;if(f==='tomorrow'&&d.follow!==addD(today,1))return;if(f==='week'&&!(d.follow>=today&&d.follow<=addD(today,7)))return;if(f==='30'&&!(d.follow>=today&&d.follow<=addD(today,30)))return;fh+=card(d,i,false)});document.getElementById('followList').innerHTML=fh||'No follow-up';
+data.forEach((d,i)=>{if(d.status==='paid'&&d.expiry&&d.expiry<today){d.status='expired';d.comments.push(today+' : Expired')}});localStorage.setItem('gowri3',JSON.stringify(data));
+let pq=(document.getElementById('searchPaid').value||'').toLowerCase();let ph='';let eh='';data.forEach((d,i)=>{if(!canSeeLead(d))return;if(d.status==='paid'){if(pq&&(d.name+' '+d.p1).toLowerCase().indexOf(pq)===-1)return;ph+=card(d,i,true)}if(d.status==='expired')eh+=card(d,i,false)});document.getElementById('paidList').innerHTML=ph||'No paid';document.getElementById('expiredList').innerHTML=eh||'No expired';}
+if(current)showApp();
 </script></body></html>
