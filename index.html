@@ -1,26 +1,108 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gowri v2005</title><style>
-body{font-family:Arial;margin:0;background:#f2f2f2}header{background:#7b1e2b;color:#fff;padding:12px;text-align:center;font-weight:bold}
-.card{background:#fff;padding:15px;border-radius:10px;margin:10px;box-shadow:0 1px 5px #ccc}
-a.btn{display:block;background:#7b1e2b;color:#fff;text-align:center;padding:14px;border-radius:8px;text-decoration:none;font-weight:bold;margin:8px 0}
-a.btn.green{background:#1a7a3a}a.btn.blue{background:#1a5fb4}a.btn.grey{background:#555}
-.page{display:none}.page:target{display:block}#login{display:block}.page:target ~ #login{display:none}
-input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6px}
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOWRI CRM - v2005</title>
+<style>
+*{font-family:Arial;box-sizing:border-box} body{margin:0;background:#fff5f0}
+.header{background:#ff4d6d;color:#fff;padding:15px;font-size:22px;font-weight:bold;text-align:center}
+.login{max-width:360px;margin:60px auto;background:#fff;padding:25px;border-radius:16px;box-shadow:0 4px 20px #ddd;text-align:center}
+.login input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ccc}
+.login button{width:100%;background:#ff4d6d;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer}
+.flex{display:flex;gap:15px;padding:15px;flex-wrap:wrap}
+.card{background:#fff;padding:15px;border-radius:12px;box-shadow:0 2px 8px #ddd;flex:1;min-width:280px}
+button{border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+.btn{background:#ff4d6d;color:#fff} .send{background:#22c55e;color:#fff}
+input,select{padding:8px;border-radius:8px;border:1px solid #ccc}
+table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+.badge{background:#ffe8ec;color:#ff4d6d;padding:4px 10px;border-radius:20px;font-size:12px}
 </style></head><body>
-<header>GOWRI CRM - v2005 - LOGIN FIX</header>
 
-<div id="dash" class="page card"><h2>✅ DASHBOARD - Welcome Admin</h2><p>Total Leads: 0 | Paid: 0 | Follow-ups: 0</p><a class="btn blue" href="#leads">👥 Leads Dekho</a><a class="btn green" href="#new">➕ New Lead Banao</a><a class="btn" href="#staff">👨‍💼 Staff Dekho</a><a class="btn grey" href="#login">🚪 Logout</a></div>
+<div id="loginPage">
+<div class="header">💍 GOWRI CRM - v2005 - LOGIN FIX</div>
+<div class="login">
+<h2>Admin Login</h2>
+<p style="color:#666;font-size:13px">Demo Login - admin / 1234</p>
+<input id="u" placeholder="Username - admin">
+<input id="p" type="password" placeholder="Password - 1234">
+<button onclick="login()">LOGIN</button>
+<p id="err" style="color:red"></p>
+</div>
+</div>
 
-<div id="leads" class="page card"><h2>Leads - Serial + 2 Option</h2><p><b>1. Test Lead</b> - 9999999999 | Nadar | Virudhunagar</p><a class="btn blue" href="#detail">👁️ Option 1 - Lead Detail</a><a class="btn green" href="#invoice">🧾 Option 2 - Invoice / Payment</a><a class="btn grey" href="#dash">← Back To Dashboard</a></div>
+<div id="crmPage" style="display:none">
+<div class="header">💍 GOWRI CRM - Admin Panel <button style="float:right;background:#fff;color:#ff4d6d" onclick="logout()">Logout</button></div>
+<div class="flex">
+<div class="card"><b>Total Customers</b><h2 id="t1">0</h2></div>
+<div class="card"><b>Paid Customers</b><h2 id="t2">0</h2></div>
+<div class="card"><b>Matches Sent</b><h2 id="t3">0</h2></div>
+<div class="card"><b>Confirmed</b><h2 id="t4">0</h2></div>
+</div>
+<div class="flex">
+<div class="card" style="flex:1.2">
+<h3>Customers List</h3>
+<input id="newName" placeholder="New Customer Name">
+<input id="newCity" placeholder="City">
+<button class="btn" onclick="addCustomer()">+ Add Customer</button>
+<table id="custTable"></table>
+</div>
+<div class="card" style="flex:2" id="detail"><h3>Customer select karo 👈</h3></div>
+</div>
+<div class="flex"><div class="card"><h3>❤️ Customer App Preview - Matches For You</h3><div id="custApp"></div></div></div>
+</div>
 
-<div id="detail" class="page card"><h2>Lead Detail - Test Lead</h2><p>Name: Test Lead<br>Phone: 9999999999<br>Caste: Nadar<br>Place: Virudhunagar<br>Creator: Admin</p><a class="btn green" href="#invoice">🧾 Invoice Banao</a><a class="btn grey" href="#leads">← Back To Leads</a></div>
-
-<div id="invoice" class="page card"><h2>🧾 Invoice - Test Lead</h2><p>Plan: Premium - ₹6000</p><p>Paid: ₹6000 | Pending: ₹0</p><p style="color:green;font-weight:bold">✅ Invoice Ban Gaya - Payment Tumhare Sales Me Gaya</p><a class="btn grey" href="#leads">← Back To Leads</a></div>
-
-<div id="new" class="page card"><h2>New Registration</h2><input placeholder="Name"><input placeholder="Phone"><input placeholder="Age"><select><option>Male</option><option>Female</option></select><input placeholder="Caste"><input placeholder="Place"><a class="btn green" href="#leads">Lead Save Karo</a><a class="btn grey" href="#dash">← Back</a></div>
-
-<div id="staff" class="page card"><h2>Staff - Invoice Access</h2><p><b>Admin</b> - 9999999999 - ✅ Invoice Access HAI</p><p><b>Staff 1</b> - 8888888888 - 🔒 Invoice Access NAHI HAI</p><a class="btn grey" href="#dash">← Back</a></div>
-
-<div id="login" class="card" style="max-width:400px;margin:20px auto"><h2>Login - v2005</h2><p style="color:green;font-weight:bold">5 Wala Final - Link Wala Login, 100% Chalega</p><input value="9999999999"><input type="password" value="1234"><a class="btn" href="#dash">LOGIN DABAO</a><p style="font-size:12px">Ye Link hai, Button nahi - Isliye chalega.</p></div>
-
-</body></html>
+<script>
+let customers = JSON.parse(localStorage.getItem('gowri_customers')) || [
+{id:1,name:'Rahul Kumar',city:'Mumbai',paid:4999,expire:'15 Mar 2027',status:'Paid'},
+{id:2,name:'Priya Sharma',city:'Mumbai',paid:4999,expire:'22 Feb 2027',status:'Paid'},
+{id:3,name:'Ananya Iyer',city:'Bengaluru',paid:0,expire:'-',status:'Free'}
+];
+let profiles = [
+{id:201,name:'Priya Sharma',age:26,city:'Mumbai'},
+{id:202,name:'Ananya Iyer',age:27,city:'Bengaluru'},
+{id:203,name:'Kavya Nair',age:25,city:'Chennai'}
+];
+let matches = JSON.parse(localStorage.getItem('gowri_matches')) || [
+{mid:1,cid:1,pid:201,sent:'10 Nov 2026 4:00 PM',viewed:'10 Nov 2026 4:30 PM',action:'Interested',confirm:'Confirmed'}
+];
+let comments = JSON.parse(localStorage.getItem('gowri_comments')) || [{cid:1,text:'Mumbai area interested, Follow-up next week'}];
+let chats = JSON.parse(localStorage.getItem('gowri_chats')) || [{cid:1,from:'Staff',msg:'Hello, profile bheja hai'}];
+let selected = 1;
+function save(){localStorage.setItem('gowri_customers',JSON.stringify(customers));localStorage.setItem('gowri_matches',JSON.stringify(matches));localStorage.setItem('gowri_comments',JSON.stringify(comments));localStorage.setItem('gowri_chats',JSON.stringify(chats));}
+function login(){
+  if(document.getElementById('u').value=='admin' && document.getElementById('p').value=='1234'){
+    localStorage.setItem('gowri_login','yes'); showCRM();
+  } else { document.getElementById('err').innerText='Wrong! admin / 1234 dalo'; }
+}
+function logout(){localStorage.removeItem('gowri_login');location.reload();}
+function showCRM(){document.getElementById('loginPage').style.display='none';document.getElementById('crmPage').style.display='block';render();}
+if(localStorage.getItem('gowri_login')=='yes') showCRM();
+function render(){
+  document.getElementById('t1').innerText=customers.length;
+  document.getElementById('t2').innerText=customers.filter(c=>c.status=='Paid').length;
+  document.getElementById('t3').innerText=matches.length;
+  document.getElementById('t4').innerText=matches.filter(m=>m.confirm=='Confirmed').length;
+  let h=`<tr><th>Name</th><th>Paid</th><th>Expire</th><th></th></tr>`;
+  customers.forEach(c=>{h+=`<tr><td>${c.name}</td><td>Rs ${c.paid}</td><td>${c.expire}</td><td><button class="btn" onclick="openCust(${c.id})">Open</button></td></tr>`});
+  document.getElementById('custTable').innerHTML=h;
+  openCust(selected);
+}
+function addCustomer(){
+  let n=document.getElementById('newName').value; let city=document.getElementById('newCity').value;
+  if(!n) return alert('Name dalo');
+  customers.push({id:Date.now(),name:n,city:city||'Chennai',paid:4999,expire:'15 Mar 2027',status:'Paid'}); save(); render();
+}
+function openCust(id){
+  selected=id; let c=customers.find(x=>x.id==id); if(!c) return;
+  let cm=matches.filter(m=>m.cid==id);
+  let confirm=cm.filter(m=>m.confirm=='Confirmed').map(m=>{let p=profiles.find(x=>x.id==m.pid);return `<p>✅ ${p?p.name:''} - Sent: ${m.sent} | Viewed: ${m.viewed}</p>`}).join('')||'No Confirm Match';
+  let suggest=profiles.map(p=>`<p>${p.name} - ${p.age} • ${p.city} <button class="send" onclick="sendMatch(${id},${p.id})">SEND</button></p>`).join('');
+  let cmt=comments.filter(x=>x.cid==id).map(x=>`<p>💬 ${x.text}</p>`).join('');
+  let ch=chats.filter(x=>x.cid==id).map(x=>`<p><b>${x.from}:</b> ${x.msg}</p>`).join('');
+  document.getElementById('detail').innerHTML=`<h2>${c.name} - ${c.city}</h2><p>Paid: Rs ${c.paid} | Expire: ${c.expire}</p><h3>Confirm Match</h3>${confirm}<h3>Suggest Match</h3>${suggest}<h3>Staff Comment</h3>${cmt}<input id="cmtIn" placeholder="Add Comment"><button class="btn" onclick="addCmt(${id})">Add</button><h3>Chat History</h3>${ch}<input id="chatIn" placeholder="Type message"><button class="btn" onclick="sendChat(${id})">Send</button>`;
+  let app=cm.map(m=>{let p=profiles.find(x=>x.id==m.pid);return `<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0"><span class="badge">Sent by Staff</span><b> ${p?p.name:''}, ${p?p.age:''}</b> - ${m.action} <button onclick="custAction(${m.mid},'Interested')">Interested</button> <button onclick="custAction(${m.mid},'Not Interested')">Not Interested</button></div>`}).join('')||'No matches yet';
+  document.getElementById('custApp').innerHTML=app;
+}
+function sendMatch(cid,pid){matches.push({mid:Date.now(),cid:cid,pid:pid,sent:new Date().toLocaleString(),viewed:new Date().toLocaleString(),action:'Pending',confirm:'Suggested'});save();render();alert('Sent!');}
+function addCmt(id){let v=document.getElementById('cmtIn').value; if(!v) return; comments.push({cid:id,text:v});save();render();}
+function sendChat(id){let v=document.getElementById('chatIn').value; if(!v) return; chats.push({cid:id,from:'Staff',msg:v});save();render();}
+function custAction(mid,act){let m=matches.find(x=>x.mid==mid); m.action=act; if(act=='Interested') m.confirm='Confirmed'; save(); render();}
+</script></body></html>
