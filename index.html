@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gowri Matrimony CRM v1005</title>
+<title>Gowri Matrimony CRM v1006 - LOGIN FIX</title>
 <style>
 *{box-sizing:border-box;font-family:Arial} body{margin:0;background:#f2f2f2}
 header{background:#7b1e2b;color:#fff;padding:12px;text-align:center;font-weight:bold;font-size:19px}
@@ -17,7 +17,6 @@ button.green{background:#1a7a3a} button.grey{background:#555} button.small{paddi
 .dash{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .box{background:#fff3f3;padding:10px;border-radius:8px;text-align:center;border:1px solid #e8c5c5}
 .box b{font-size:20px;display:block}
-table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top} th{background:#7b1e2b;color:#fff}
 .flex{display:flex;gap:6px;flex-wrap:wrap}
 .hidden{display:none}
 label{font-size:12px;font-weight:bold;color:#444}
@@ -29,14 +28,16 @@ label{font-size:12px;font-weight:bold;color:#444}
 </style>
 </head>
 <body>
-<header>GOWRI MATRIMONY CRM - v1005 - COMMENT HISTORY</header>
+<header>GOWRI MATRIMONY CRM - v1006 - LOGIN FIX</header>
 <div class="wrap">
 <div id="loginBox" class="card">
 <h3>Login</h3>
-<input id="lPhone" placeholder="Phone Number">
-<input id="lPass" type="password" placeholder="Password">
+<input id="lPhone" placeholder="Phone Number" value="9999999999">
+<input id="lPass" type="password" placeholder="Password" value="1234">
 <button onclick="login()">Login</button>
-<p style="font-size:12px;color:#666">Admin: 9999999999 / 1234</p>
+<button class="grey" onclick="resetLogin()">Login Reset Karo - Agar Login Na Ho To</button>
+<p style="font-size:12px;color:#666">Admin: 9999999999 / 1234<br>Login na ho to Reset dabao, fir Login karo</p>
+<p id="loginMsg" style="color:red;font-weight:bold"></p>
 </div>
 <div id="mainBox" class="hidden">
 <div class="flex"><b id="welcome"></b> <button class="grey" onclick="logout()">Logout</button></div>
@@ -99,12 +100,29 @@ label{font-size:12px;font-weight:bold;color:#444}
 </div>
 </div>
 <script>
-let users = JSON.parse(localStorage.getItem('gm_users')||'[]');
-if(users.length==0){users=[{name:'Admin',phone:'9999999999',pass:'1234',role:'Admin',access:true}];localStorage.setItem('gm_users',JSON.stringify(users));}
-let leads = JSON.parse(localStorage.getItem('gm_leads')||'[]');
-let calls = JSON.parse(localStorage.getItem('gm_calls')||'[]');
+let users = [];
+try{ users = JSON.parse(localStorage.getItem('gm_users')||'[]'); }catch(e){ users=[]; }
+if(!Array.isArray(users) || users.length==0){ users=[{name:'Admin',phone:'9999999999',pass:'1234',role:'Admin',access:true}]; localStorage.setItem('gm_users',JSON.stringify(users)); }
+// Agar Admin missing hai to wapas banao - Login Fix
+if(!users.find(u=>u.phone=='9999999999')){ users.unshift({name:'Admin',phone:'9999999999',pass:'1234',role:'Admin',access:true}); localStorage.setItem('gm_users',JSON.stringify(users)); }
+let leads = []; try{ leads = JSON.parse(localStorage.getItem('gm_leads')||'[]'); }catch(e){ leads=[]; }
+let calls = []; try{ calls = JSON.parse(localStorage.getItem('gm_calls')||'[]'); }catch(e){ calls=[]; }
 let current=null;
-function login(){let p=document.getElementById('lPhone').value.trim(), pw=document.getElementById('lPass').value.trim();let u=users.find(x=>x.phone==p && x.pass==pw);if(!u){alert('Wrong Phone / Password');return;}current=u;document.getElementById('loginBox').classList.add('hidden');document.getElementById('mainBox').classList.remove('hidden');document.getElementById('welcome').innerText='Vanakkam, '+u.name+' ('+u.role+')';document.getElementById('creatorName').innerText=u.name;if(u.role=='Admin') document.getElementById('userBox').classList.remove('hidden');render();}
+function resetLogin(){
+  users=[{name:'Admin',phone:'9999999999',pass:'1234',role:'Admin',access:true}];
+  localStorage.setItem('gm_users',JSON.stringify(users));
+  document.getElementById('lPhone').value='9999999999';
+  document.getElementById('lPass').value='1234';
+  document.getElementById('loginMsg').innerText='Reset Ho Gaya! Ab Login Dabao - 9999999999 / 1234';
+  alert('Reset Ho Gaya! Ab Login Dabao');
+}
+function login(){
+  let p=document.getElementById('lPhone').value.trim(), pw=document.getElementById('lPass').value.trim();
+  document.getElementById('loginMsg').innerText='Checking... Phone: '+p;
+  let u=users.find(x=>String(x.phone).trim()==p && String(x.pass).trim()==pw);
+  if(!u){ document.getElementById('loginMsg').innerText='Wrong Phone / Password - Reset Dabao'; alert('Wrong Phone / Password - Reset Dabao'); return; }
+  current=u; document.getElementById('loginBox').classList.add('hidden'); document.getElementById('mainBox').classList.remove('hidden'); document.getElementById('welcome').innerText='Vanakkam, '+u.name+' ('+u.role+')'; document.getElementById('creatorName').innerText=u.name; if(u.role=='Admin') document.getElementById('userBox').classList.remove('hidden'); render();
+}
 function logout(){location.reload();}
 function createUser(){let n=document.getElementById('uName').value, ph=document.getElementById('uPhone').value, pw=document.getElementById('uPass').value, r=document.getElementById('uRole').value||'Staff', acc=document.getElementById('uAccess').checked;if(!n||!ph||!pw){alert('Name / Phone / Password bharo');return;}users.push({name:n,phone:ph,pass:pw,role:r,access:acc});localStorage.setItem('gm_users',JSON.stringify(users));alert('User Ban Gaya');render();}
 function saveLead(){
@@ -113,23 +131,12 @@ function saveLead(){
   if(l.status=='Paid'){l.follow='';}
   leads.unshift(l);localStorage.setItem('gm_leads',JSON.stringify(leads));alert('Lead Saved! Creator: '+current.name);render();document.querySelectorAll('#mainBox input, #mainBox textarea').forEach(e=>{if(e.id!='searchBox') e.value='';});
 }
-function addComment(i){
-  let inp=document.getElementById('cmt_'+i);
-  let txt=inp.value.trim(); if(!txt){alert('Comment likho');return;}
-  if(!leads[i].comments) leads[i].comments=[];
-  leads[i].comments.unshift({text:txt, by:current.name, time:new Date().toLocaleString()});
-  localStorage.setItem('gm_leads',JSON.stringify(leads)); render();
-}
+function addComment(i){let inp=document.getElementById('cmt_'+i);let txt=inp.value.trim(); if(!txt){alert('Comment likho');return;}if(!leads[i].comments) leads[i].comments=[];leads[i].comments.unshift({text:txt, by:current.name, time:new Date().toLocaleString()});localStorage.setItem('gm_leads',JSON.stringify(leads)); render();}
 function callLead(i, num){let l=leads[i];let s=prompt('Call Result? Answered / Missed / Not Reachable / Busy','Answered');if(!s) return;calls.unshift({name:l.name, phone:num, result:s, by:current.name, time:new Date().toLocaleString()});localStorage.setItem('gm_calls',JSON.stringify(calls));render();}
 function changeStatus(i, val){leads[i].status=val;if(val=='Paid') leads[i].follow='';localStorage.setItem('gm_leads',JSON.stringify(leads));render();}
-// NO DELETE, NO ASSIGN
 function render(){
   let q=(document.getElementById('searchBox').value||'').toLowerCase();
-  let showLeads=leads.filter(l=>{
-    if(current.role=='Admin') return true;
-    if(!current.access) return false;
-    return l.owner==current.phone || l.by==current.name;
-  }).filter(l=>(l.name+l.phone+l.place).toLowerCase().includes(q));
+  let showLeads=leads.filter(l=>{if(current.role=='Admin') return true;if(!current.access) return false;return l.owner==current.phone || l.by==current.name;}).filter(l=>(l.name+l.phone+l.place).toLowerCase().includes(q));
   document.getElementById('dTotal').innerText=showLeads.length;
   document.getElementById('dFollow').innerText=showLeads.filter(x=>x.status=='Follow-Up').length;
   document.getElementById('dCalls').innerText=calls.filter(c=>current.role=='Admin'||c.by==current.name).length;
@@ -137,7 +144,12 @@ function render(){
   document.getElementById('dMiss').innerText=calls.filter(c=>(current.role=='Admin'||c.by==current.name)&&c.result=='Missed').length;
   document.getElementById('dPaid').innerText=showLeads.filter(x=>x.status=='Paid').length;
   let html='';
-  showLeads.forEach((l,idx)=>{
-    let realIdx=leads.indexOf(l);
-    let cmts = (l.comments||[]).map(c=>'<div class="comment-item"><b>'+c.by+'</b> <span>'+c.time+'</span><br>'+c.text+'</div>').join('') || '<div style="font-size:12px;color:#888">Abhi koi comment nahi hai</div>';
-    html+='<div class="card" style="border:1px solid #ddd"><b>'+l.name+'</b> - '+l.phone+' | Creator: <b>'+(l.by||'')+'</b> | '+l.age+' / '+l.gender+' | '+l.religion+' / '+l.caste+'<br>'+l.edu+' |
+  showLeads.forEach((l,idx)=>{let realIdx=leads.indexOf(l);let cmts=(l.comments||[]).map(c=>'<div class="comment-item"><b>'+c.by+'</b> <span>'+c.time+'</span><br>'+c.text+'</div>').join('')||'<div style="font-size:12px;color:#888">Abhi koi comment nahi hai</div>';html+='<div class="card" style="border:1px solid #ddd"><b>'+l.name+'</b> - '+l.phone+' | Creator: <b>'+(l.by||'')+'</b> | '+l.age+' / '+l.gender+' | '+l.religion+' / '+l.caste+'<br>'+l.edu+' | '+l.working+' | '+l.income+' | '+l.star+' / '+l.rasi+' | '+l.place+'<br>Phones: '+(l.p1||'')+' '+(l.p2||'')+' '+(l.p3||'')+' | Note: '+l.note+'<br><br><select onchange="changeStatus('+realIdx+',this.value)" style="width:200px"><option '+(l.status=='New Lead'?'selected':'')+'>New Lead</option><option '+(l.status=='Follow-Up'?'selected':'')+'>Follow-Up</option><option '+(l.status=='Interested'?'selected':'')+'>Interested</option><option '+(l.status=='Paid'?'selected':'')+'>Paid</option><option '+(l.status=='Not Interested'?'selected':'')+'>Not Interested</option></select> Follow: '+(l.follow||'No Follow-Up')+' <button class="small" onclick="callLead('+realIdx+',\''+l.phone+'\')">📞 Call</button>'+'<div class="comment-box"><b>💬 Comment History - Alag Se</b><div>'+cmts+'</div><div class="flex"><input id="cmt_'+realIdx+'" placeholder="Naya Comment likho..."><button class="small green" onclick="addComment('+realIdx+')">Comment Add Karo</button></div></div></div>';});
+  document.getElementById('leadList').innerHTML=html||'No Leads';
+  document.getElementById('userList').innerHTML=users.map(u=>'<div>'+u.name+' - '+u.phone+' - '+u.role+' - Access: '+(u.access?'Yes':'No')+' - No Delete</div>').join('');
+  let myCalls=calls.filter(c=>current.role=='Admin'||c.by==current.name);
+  document.getElementById('callLog').innerHTML=myCalls.slice(0,20).map(c=>'<div>'+c.name+' - '+c.phone+' - '+c.result+' - '+c.by+' - '+c.time+'</div>').join('')||'No Calls Yet';
+}
+</script>
+</body>
+</html>
