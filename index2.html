@@ -7,14 +7,21 @@
 body{margin:0;font-family:Arial;background:#f2f2f2}
 .top{background:#111;color:#fff;padding:12px;font-weight:bold;font-size:18px}
 .main{display:flex}
-.left{width:170px;background:#fff;min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:10px}
+.left{width:175px;background:#fff;min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:10px}
 .left button{padding:10px;text-align:left;border:none;background:#eee;border-radius:8px;font-size:15px}
 .left button.active{background:#111;color:#fff}
 .right{flex:1;padding:12px}
 .card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px}
-input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 .btn{background:#111;color:#fff;border:none;padding:11px;width:100%;border-radius:8px}
-.item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0}
+.btn2{background:#ff6600;color:#fff;border:none;padding:11px;width:100%;border-radius:8px;margin-top:6px}
+.fbtn{padding:9px 12px;border:none;border-radius:20px;background:#eee;margin:3px}
+.fbtn.active{background:#111;color:#fff}
+.item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer}
+.small{font-size:13px;color:#555}
+.cmt{background:#eef;padding:8px;border-radius:8px;margin:5px 0;font-size:14px}
+label{font-size:13px;font-weight:bold}
+.red{color:red}
 </style>
 </head>
 <body>
@@ -22,9 +29,8 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
 <div class="main">
 <div class="left">
 <button onclick="showTab('leads',this)" class="active">Leads</button>
-<button onclick="showTab('paid',this)">Paid</button>
+<button onclick="showTab('followup',this)">Follow Up</button>
 <button onclick="showTab('expired',this)">Expired</button>
-<button onclick="showTab('invoice',this)">Invoice</button>
 <button onclick="showTab('match',this)">Weekly Match</button>
 <button onclick="showTab('unmatched',this)">Unmatched Profile</button>
 </div>
@@ -32,61 +38,120 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
 <div class="right">
 <div id="leads" class="tab">
 <div class="card"><h3>New Lead Jodo</h3>
-<input id="name" placeholder="Naam likho">
-<input id="phone" placeholder="Phone No">
-<select id="gender"><option>Gents</option><option>Ladies</option></select>
+<label>Name *</label><input id="name" placeholder="Name">
+<label>Age</label><input id="age" type="number" placeholder="Age">
+<label>Gender</label><select id="gender"><option>Gents</option><option>Ladies</option></select>
+<label>Religion</label><input id="religion" placeholder="Religion">
+<label>Cast</label><input id="cast" placeholder="Cast">
+<label>Star</label><input id="star" placeholder="Star">
+<label>Rasi</label><input id="rasi" placeholder="Rasi">
+<label>Education</label><input id="education" placeholder="Education">
+<label>Income</label><input id="income" placeholder="Income">
+<label>Working</label><input id="working" placeholder="Working">
+<label>Place</label><input id="place" placeholder="Place">
+<label>State</label><input id="state" placeholder="State">
+<label>Phone Number 1 *</label><input id="phone1" placeholder="Phone 1">
+<label>Phone Number 2</label><input id="phone2" placeholder="Phone 2">
+<label>Phone Number 3</label><input id="phone3" placeholder="Phone 3">
+<label>Follow Up Date * <span class="red">COMPULSORY - 30 Din Ke Andar Hi</span></label><input id="followDate" type="date">
 <button class="btn" onclick="addLead()">Add Lead</button>
 </div>
 <div class="card"><h3>All Leads</h3><div id="leadList"></div></div>
+<div class="card" id="detailBox" style="display:none"></div>
 </div>
 
-<div id="paid" class="tab" style="display:none">
-<div class="card"><h3>Paid Leads</h3><div id="paidList">Abhi koi Paid nahi hai</div></div>
+<div id="followup" class="tab" style="display:none">
+<div class="card"><h3>Follow Up</h3>
+<button class="fbtn active" onclick="filterFollow('pending',this)">Pending ⏰</button>
+<button class="fbtn" onclick="filterFollow('today',this)">Today</button>
+<button class="fbtn" onclick="filterFollow('tomorrow',this)">Tomorrow</button>
+<button class="fbtn" onclick="filterFollow('month',this)">Next 30 Days</button>
+<button class="fbtn" onclick="filterFollow('all',this)">All</button>
+<p id="followCount"></p><div id="followList"></div></div>
 </div>
 
-<div id="expired" class="tab" style="display:none">
-<div class="card"><h3>Expired Leads</h3><div>Abhi koi Expired nahi hai</div></div>
-</div>
-
-<div id="invoice" class="tab" style="display:none">
-<div class="card"><h3>Invoice</h3><p>Lead select karke Invoice banega - Agle step me</p></div>
-</div>
-
-<div id="match" class="tab" style="display:none">
-<div class="card"><h3>Weekly Match</h3><p>Is hafte ke naye Match yahan dikhenge</p></div>
-</div>
-
-<div id="unmatched" class="tab" style="display:none">
-<div class="card"><h3>Unmatched Profile</h3><p>Jin ka abhi tak Match nahi hua</p><div id="unmatchedList"></div></div>
-</div>
+<div id="expired" class="tab" style="display:none"><div class="card"><h3>Expired</h3><p>Abhi koi Expired nahi</p></div></div>
+<div id="match" class="tab" style="display:none"><div class="card"><h3>Weekly Match</h3><p>Is hafte ke Match</p></div></div>
+<div id="unmatched" class="tab" style="display:none"><div class="card"><h3>Unmatched Profile</h3><div id="unmatchedList"></div></div></div>
 </div>
 </div>
 
 <script>
-let leads = JSON.parse(localStorage.getItem('alam_leads')||'[]');
+let leads = JSON.parse(localStorage.getItem('alam_leads4')||'[]');
+let sel=-1; let curFilter='pending';
 function showTab(id,btn){
 document.querySelectorAll('.tab').forEach(t=>t.style.display='none');
 document.getElementById(id).style.display='block';
 document.querySelectorAll('.left button').forEach(b=>b.classList.remove('active'));
 if(btn) btn.classList.add('active');
 }
+function v(id){return document.getElementById(id).value}
+function todayStr(d){return d.toISOString().slice(0,10)}
+function addDays(n){let d=new Date(); d.setDate(d.getDate()+n); return todayStr(d)}
+function check30(dateStr){
+let today=new Date(todayStr(new Date())); let d=new Date(dateStr);
+let diff=(d-today)/(1000*60*60*24);
+if(diff<0) return 'Date peeche ki nahi ho sakti';
+if(diff>30) return 'Follow Up sirf 30 Din ke andar hi';
+return '';
+}
 function addLead(){
-let n=document.getElementById('name').value;
-let p=document.getElementById('phone').value;
-let g=document.getElementById('gender').value;
-if(!n) return alert('Naam likho');
-leads.push({name:n,phone:p,gender:g});
-localStorage.setItem('alam_leads',JSON.stringify(leads));
-document.getElementById('name').value='';document.getElementById('phone').value='';
-showLeads();
+if(!v('name')) return alert('Name likho');
+if(!v('phone1')) return alert('Phone 1 likho');
+if(!v('followDate')) return alert('Follow Up Date COMPULSORY hai');
+let err=check30(v('followDate')); if(err) return alert(err);
+leads.push({name:v('name'),age:v('age'),gender:v('gender'),religion:v('religion'),cast:v('cast'),star:v('star'),rasi:v('rasi'),education:v('education'),income:v('income'),working:v('working'),place:v('place'),state:v('state'),phone1:v('phone1'),phone2:v('phone2'),phone3:v('phone3'),followDate:v('followDate'),comments:[]});
+localStorage.setItem('alam_leads4',JSON.stringify(leads));
+['name','age','religion','cast','star','rasi','education','income','working','place','state','phone1','phone2','phone3','followDate'].forEach(i=>document.getElementById(i).value='');
+showAll(); alert('Lead Save Ho Gaya!');
 }
+function leadRow(l,i){
+return '<div class="item" onclick="openLead('+i+')"><b>'+l.name+'</b> - '+l.age+' / '+l.gender+'<br><span class="small">'+l.cast+' | '+l.place+', '+l.state+'<br>📞1: '+l.phone1+' | 📞2: '+(l.phone2||'-')+' | 📞3: '+(l.phone3||'-')+'<br>📅 Follow Up: '+l.followDate+'</span></div>';
+}
+function showAll(){ showLeads(); showFollow(); }
 function showLeads(){
-let h='';
-leads.forEach(l=>{h+='<div class="item"><b>'+l.name+'</b> - '+l.gender+'<br>'+l.phone+'</div>'});
-document.getElementById('leadList').innerHTML = h || 'Abhi koi Lead nahi hai';
-document.getElementById('unmatchedList').innerHTML = h || 'Sab Match ho gaye!';
+let h=''; leads.forEach((l,i)=>{h+=leadRow(l,i)});
+document.getElementById('leadList').innerHTML=h||'Abhi koi Lead nahi';
+document.getElementById('unmatchedList').innerHTML=h||'Sab Match ho gaye!';
 }
-showLeads();
+function filterFollow(type,btn){curFilter=type; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); showFollow();}
+function showFollow(){
+let today=todayStr(new Date()); let tom=addDays(1); let after30=addDays(30); let list=[];
+leads.forEach((l,i)=>{
+if(curFilter==='pending' && l.followDate < today) list.push([l,i,'PENDING ⏰']);
+else if(curFilter==='today' && l.followDate===today) list.push([l,i,'TODAY']);
+else if(curFilter==='tomorrow' && l.followDate===tom) list.push([l,i,'TOMORROW']);
+else if(curFilter==='month' && l.followDate>=today && l.followDate<=after30) list.push([l,i,'']);
+else if(curFilter==='all') list.push([l,i,'']);
+});
+let h=''; list.forEach(x=>{h+='<b style="color:red">'+x[2]+'</b>'+leadRow(x[0],x[1])});
+document.getElementById('followList').innerHTML=h||'Isme koi Lead nahi';
+document.getElementById('followCount').innerHTML='Total: '+list.length+' Leads';
+}
+function openLead(i){
+sel=i; let l=leads[i];
+let ch=''; l.comments.forEach(c=>{ch+='<div class="cmt"><b>'+c.date+'</b><br>'+c.text+'</div>'});
+document.getElementById('detailBox').style.display='block';
+document.getElementById('detailBox').innerHTML='<h3>'+l.name+' - Full Detail</h3><p>Age:'+l.age+' | '+l.gender+'<br>Religion:'+l.religion+' | Cast:'+l.cast+'<br>Star:'+l.star+' | Rasi:'+l.rasi+'<br>Education:'+l.education+'<br>Income:'+l.income+' | Working:'+l.working+'<br>Place:'+l.place+' | State:'+l.state+'<br>📞1:'+l.phone1+'<br>📞2:'+(l.phone2||'-')+'<br>📞3:'+(l.phone3||'-')+'<br>📅 Follow Up:'+l.followDate+'</p><h4>Follow Up Button - Next 30 Din Ke Andar Hi</h4><label>Nayi Follow Up Date</label><input type="date" id="newFollow"><button class="btn2" onclick="updateFollow()">Follow Up Update Karo</button><h4>Comment Box</h4><textarea id="newCmt" placeholder="Comment likho..."></textarea><button class="btn" onclick="addComment()">Comment Add Karo</button><h4>All Comments History</h4>'+(ch||'Abhi koi comment nahi');
+window.scrollTo(0,document.getElementById('detailBox').offsetTop);
+}
+function updateFollow(){
+let d=document.getElementById('newFollow').value;
+if(!d) return alert('Date chuno');
+let err=check30(d); if(err) return alert(err);
+leads[sel].followDate=d;
+leads[sel].comments.push({text:'Follow Up Date badli - Nayi Date: '+d,date:new Date().toLocaleString('en-IN')});
+localStorage.setItem('alam_leads4',JSON.stringify(leads));
+showAll(); openLead(sel); alert('Follow Up Update Ho Gaya!');
+}
+function addComment(){
+let t=document.getElementById('newCmt').value;
+if(!t) return alert('Comment likho');
+leads[sel].comments.push({text:t,date:new Date().toLocaleString('en-IN')});
+localStorage.setItem('alam_leads4',JSON.stringify(leads));
+showAll(); openLead(sel);
+}
+showAll();
 </script>
 </body>
 </html>
