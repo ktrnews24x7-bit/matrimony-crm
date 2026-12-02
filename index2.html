@@ -1,259 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matrimony CRM - Paid Profile</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrimony CRM</title>
 <style>
-body{background:#0f172a; color:white; font-family:Arial; margin:0; padding:12px;}
-input,select,textarea{width:100%; padding:11px; border-radius:8px; border:0; margin-top:8px; box-sizing:border-box; background:#334155; color:white;}
-button{cursor:pointer;}
-.card{background:#1e293b; padding:15px; border-radius:12px; margin-top:12px;}
-.tabBtn{padding:10px 15px; border:0; border-radius:8px; font-weight:bold;}
-.flex{display:flex; gap:12px;}
-@media(max-width:700px){ .flex{flex-direction:column;} }
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef2f7}
+.top{background:#0f172a;color:#fff;padding:12px;display:flex;justify-content:space-between}
+.top button{padding:8px 10px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.wrap{display:flex;gap:10px;padding:10px}.left{width:350px;background:#fff;padding:12px;border-radius:12px}.right{flex:1;background:#fff;padding:14px;border-radius:12px}
+.tabs button{padding:8px 10px;border:1px solid #ddd;border-radius:20px;background:#f1f5f9;font-weight:bold;cursor:pointer;margin:2px}
+.tabs button.active{background:#16a34a;color:#fff}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+.btn{width:100%;padding:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+.card{border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-top:8px;background:#f8fafc}
+.paid{border-left:5px solid #16a34a}.small{font-size:13px;color:#555}
+.flex{display:flex;gap:5px}.flex button{flex:1;padding:8px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;color:#fff}
+@media(max-width:800px){.wrap{flex-direction:column}.left{width:100%}}
 </style>
 </head>
 <body>
-
-<h2 style="text-align:center; color:#f59e0b;">💍 Matrimony CRM</h2>
-
-<div style="display:flex; gap:8px;">
-<button class="tabBtn" onclick="showTab('add')" style="background:#f59e0b;">+ Add Lead</button>
-<button class="tabBtn" onclick="showTab('paid')" style="background:#22c55e; color:white;">Paid Profile</button>
+<div class="top"><b>Matrimony CRM</b><div><button onclick="exportData()" style="background:#f59e0b">⬇ Backup Lo</button> <button onclick="document.getElementById('f').click()" style="background:#fff">⬆ Backup Lao</button><input type="file" id="f" hidden onchange="importData(event)"></div></div>
+<div class="wrap">
+<div class="left">
+<h3>Left Panel</h3>
+<div class="tabs">
+<button class="active" onclick="showTab('paid',this)">Paid Profile</button>
+<button onclick="showTab('invoice',this)">Invoice</button>
+<button onclick="showTab('matching',this)">Matching</button>
+<button onclick="showTab('payment',this)">Payment</button>
 </div>
-
-<!-- ADD LEAD -->
-<div id="tab-add" class="card">
-<h3>Add Lead / Customer</h3>
-<input id="fName" placeholder="Customer Name *">
-<input id="fPhone" placeholder="Phone 1 *">
-<input id="fPhone2" placeholder="Phone 2">
-<input id="fAge" placeholder="Age">
-<select id="fGender"><option value="">Gender</option><option>Male</option><option>Female</option></select>
-<input id="fReligion" placeholder="Religion">
-<input id="fCaste" placeholder="Caste">
-<input id="fEdu" placeholder="Education">
-<select id="fMarital"><option value="">Marital Status</option><option>Unmarried</option><option>Divorced</option><option>Widowed</option><option>Separated</option></select>
-<input id="fPlace" placeholder="Place">
-<input id="fInvoice" placeholder="Invoice No / Reg No - jaise 0013">
-
-<h4 style="color:#f59e0b;">💍 Partner Preference</h4>
-<input id="prefAge" placeholder="Partner Age - 25-30">
-<select id="prefGender"><option value="">Partner Gender</option><option>Male</option><option>Female</option></select>
-<input id="prefReligion" placeholder="Partner Religion">
-<input id="prefCaste" placeholder="Partner Caste">
-<input id="prefEdu" placeholder="Partner Education">
-<select id="prefMarital"><option value="">Partner Marital Status</option><option>Unmarried</option><option>Divorced</option><option>Widowed</option><option>Separated</option></select>
-<input id="prefPlace" placeholder="Partner Place">
-
-<select id="fStatus"><option>Lead</option><option>Follow Up</option><option>Paid</option></select>
-<button onclick="saveLead()" style="width:100%; padding:13px; background:#f59e0b; border:0; border-radius:8px; margin-top:12px; font-weight:bold;">Save Lead</button>
+<div id="paidBox"></div><div id="invoiceBox" style="display:none"></div><div id="matchingBox" style="display:none"></div><div id="paymentBox" style="display:none"></div>
 </div>
-
-<!-- PAID LIST -->
-<div id="tab-paid" class="card" style="display:none;">
-<h3>Paid Profile List</h3>
-<p style="font-size:12px; color:#94a3b8;">Naam pe click karo, pura detail khulega</p>
-<div id="paidList"></div>
-</div>
-
-<!-- DETAIL PAGE -->
-<div id="detailPage" style="display:none;">
-
-<button onclick="backToList()" style="padding:10px 15px; background:#475569; color:white; border:0; border-radius:8px;">⬅ Back</button>
-
-<div class="flex">
-<!-- LEFT BOX -->
-<div class="card" style="flex:1;">
-<div style="display:flex; gap:12px;">
-<img id="dPhoto" src="https://via.placeholder.com/80" style="width:80px; height:80px; border-radius:10px; object-fit:cover;">
-<div>
-<h2 id="dName" style="margin:0;">Name</h2>
-<p style="margin:4px 0; font-size:13px;">Reg No: <b id="dReg">-</b> | Gender: <span id="dGender">-</span></p>
-<p style="margin:0; font-size:13px;">Phone: <span id="dPhone">-</span></p>
+<div class="right">
+<h3>Add Lead</h3>
+<input id="name" placeholder="Full Name *"><input id="phone" placeholder="Phone Number *">
+<select id="gender"><option>Male</option><option>Female</option></select>
+<input id="age" type="number" placeholder="Age"><input id="city" placeholder="City">
+<select id="status"><option value="unpaid">Unpaid - New Lead</option><option value="paid">Paid Profile</option></select>
+<input id="amount" type="number" placeholder="Payment Amount"><input id="pref" placeholder="Partner Preference">
+<textarea id="notes" placeholder="Notes"></textarea>
+<button class="btn" onclick="saveLead()">Save Lead</button>
+<h3>All Leads - <span id="count"></span></h3><div id="list"></div>
 </div>
 </div>
-<p style="font-size:14px; margin-top:12px;">Religion: <span id="dReligion">-</span> | Caste: <span id="dCaste">-</span></p>
-<p style="font-size:14px;">Education: <span id="dEdu">-</span> | Marital: <span id="dMarital">-</span></p>
-<p style="font-size:14px;">Place: <span id="dPlace">-</span> | Age: <span id="dAge">-</span></p>
-<hr style="border:1px solid #334155;">
-<h3 style="color:#f59e0b; margin:0;">💍 Partner Preference</h3>
-<p style="font-size:14px;">Age: <span id="pAge">-</span></p>
-<p style="font-size:14px;">Gender: <span id="pGender">-</span></p>
-<p style="font-size:14px;">Religion: <span id="pReligion">-</span></p>
-<p style="font-size:14px;">Caste: <span id="pCaste">-</span></p>
-<p style="font-size:14px;">Education: <span id="pEdu">-</span></p>
-<p style="font-size:14px;">Marital Status: <span id="pMarital">-</span></p>
-<p style="font-size:14px;">Place: <span id="pPlace">-</span></p>
-</div>
-
-<!-- MIDDLE BOX -->
-<div class="card" style="flex:1;">
-<h3 style="color:#22c55e; margin:0;">✅ Confirmed Matches</h3>
-<div id="confirmList"></div>
-<hr style="border:1px solid #334155;">
-<input id="cName" placeholder="Naam">
-<input id="cAge" placeholder="Age">
-<input id="cCode" placeholder="Reg No / IM">
-<input id="cPlace" placeholder="Place">
-<button onclick="addConfirm()" style="width:100%; padding:11px; background:#22c55e; border:0; border-radius:8px; margin-top:10px; color:white; font-weight:bold;">+ Confirm Add Karo</button>
-</div>
-
-<!-- RIGHT BOX -->
-<div class="card" style="flex:1;">
-<h3 style="color:#f59e0b; margin:0;">💡 Suggest Matches</h3>
-<div id="suggestList"></div>
-<hr style="border:1px solid #334155;">
-<input id="sName" placeholder="Naam">
-<input id="sAge" placeholder="Age">
-<input id="sCode" placeholder="Reg No / IM">
-<input id="sPlace" placeholder="Place">
-<button onclick="addSuggest()" style="width:100%; padding:11px; background:#f59e0b; border:0; border-radius:8px; margin-top:10px; font-weight:bold;">+ Suggest Add Karo</button>
-</div>
-</div>
-
-<!-- CHAT -->
-<div class="card">
-<h3 style="color:#38bdf8; margin:0;">💬 Chat History / Staff Comment</h3>
-<div id="chatList" style="max-height:300px; overflow:auto;"></div>
-<hr style="border:1px solid #334155;">
-<select id="chatType"><option>Call</option><option>WhatsApp</option><option>Office Visit</option><option>Staff Note</option></select>
-<textarea id="chatMsg" placeholder="Yaha likho..." style="height:70px;"></textarea>
-<button onclick="addChat()" style="width:100%; padding:11px; background:#38bdf8; border:0; border-radius:8px; margin-top:10px; color:white; font-weight:bold;">+ Chat Save Karo</button>
-</div>
-
-</div>
-
 <script>
-let leads = JSON.parse(localStorage.getItem('leads') || '[]');
-let currentIndex = 0;
-
-function showTab(t){
-  document.getElementById('tab-add').style.display = t=='add'?'block':'none';
-  document.getElementById('tab-paid').style.display = t=='paid'?'block':'none';
-  document.getElementById('detailPage').style.display='none';
-  if(t=='paid') showPaid();
-}
-function saveLead(){
-  let n = document.getElementById('fName').value;
-  let p = document.getElementById('fPhone').value;
-  if(!n || !p){ alert('Name aur Phone daalo bhai'); return; }
-  leads.push({
-    n:n, p:p, p2:document.getElementById('fPhone2').value,
-    age:document.getElementById('fAge').value,
-    gender:document.getElementById('fGender').value,
-    religion:document.getElementById('fReligion').value,
-    caste:document.getElementById('fCaste').value,
-    education:document.getElementById('fEdu').value,
-    marital:document.getElementById('fMarital').value,
-    place:document.getElementById('fPlace').value,
-    invoice:document.getElementById('fInvoice').value,
-    status:document.getElementById('fStatus').value,
-    prefAge:document.getElementById('prefAge').value,
-    prefGender:document.getElementById('prefGender').value,
-    prefReligion:document.getElementById('prefReligion').value,
-    prefCaste:document.getElementById('prefCaste').value,
-    prefEdu:document.getElementById('prefEdu').value,
-    prefMarital:document.getElementById('prefMarital').value,
-    prefPlace:document.getElementById('prefPlace').value,
-    confirmed:[], suggested:[], chats:[]
-  });
-  localStorage.setItem('leads', JSON.stringify(leads));
-  alert('Save ho gaya bhai!');
-  showTab('paid');
-}
-function showPaid(){
-  let paid = leads.filter(l=>l.status=='Paid');
-  let h='';
-  paid.forEach((l)=>{
-    let idx = leads.indexOf(l);
-    h += `<div onclick="showDetail(${idx})" style="background:#334155; padding:12px; border-radius:10px; margin-top:10px; cursor:pointer; white-space:nowrap; overflow:auto;">
-    <b>${l.invoice||'-'}</b> | ${l.n} | ${l.p} | ${l.gender||''} | ${l.religion||''} | ${l.caste||''} | ${l.place||''}
-    </div>`;
-  });
-  document.getElementById('paidList').innerHTML = h || 'Abhi koi Paid nahi hai';
-}
-function backToList(){
-  document.getElementById('detailPage').style.display='none';
-  document.getElementById('tab-paid').style.display='block';
-  showPaid();
-}
-function showDetail(i){
-  currentIndex=i; let l=leads[i];
-  document.getElementById('tab-add').style.display='none';
-  document.getElementById('tab-paid').style.display='none';
-  document.getElementById('detailPage').style.display='block';
-  document.getElementById('dName').innerText=l.n;
-  document.getElementById('dReg').innerText=l.invoice||'-';
-  document.getElementById('dGender').innerText=l.gender||'-';
-  document.getElementById('dPhone').innerText=l.p||'-';
-  document.getElementById('dReligion').innerText=l.religion||'-';
-  document.getElementById('dCaste').innerText=l.caste||'-';
-  document.getElementById('dEdu').innerText=l.education||'-';
-  document.getElementById('dMarital').innerText=l.marital||'-';
-  document.getElementById('dPlace').innerText=l.place||'-';
-  document.getElementById('dAge').innerText=l.age||'-';
-  document.getElementById('pAge').innerText=l.prefAge||'-';
-  document.getElementById('pGender').innerText=l.prefGender||'-';
-  document.getElementById('pReligion').innerText=l.prefReligion||'-';
-  document.getElementById('pCaste').innerText=l.prefCaste||'-';
-  document.getElementById('pEdu').innerText=l.prefEdu||'-';
-  document.getElementById('pMarital').innerText=l.prefMarital||'-';
-  document.getElementById('pPlace').innerText=l.prefPlace||'-';
-  showConfirmList(); showSuggestList(); showChatList();
-  window.scrollTo(0,0);
-}
-function showConfirmList(){
-  let l=leads[currentIndex]; if(!l.confirmed) l.confirmed=[];
-  let h=''; l.confirmed.forEach((c,i)=>{
-    h+=`<div style="background:#334155; padding:10px; border-radius:8px; margin-top:8px; display:flex; justify-content:space-between;"><span><b>${i+1}. ${c.name}</b> - ${c.age} - ${c.code} - ${c.place}</span><span onclick="removeConfirm(${i})" style="color:#f87171; cursor:pointer;">✕</span></div>`;
-  });
-  document.getElementById('confirmList').innerHTML=h||'<p style="font-size:13px; color:#94a3b8;">Abhi koi Confirm nahi</p>';
-}
-function addConfirm(){
-  let l=leads[currentIndex]; if(!l.confirmed) l.confirmed=[];
-  let name=document.getElementById('cName').value; if(!name){alert('Naam daalo'); return;}
-  l.confirmed.push({name:name, age:document.getElementById('cAge').value, code:document.getElementById('cCode').value, place:document.getElementById('cPlace').value});
-  localStorage.setItem('leads', JSON.stringify(leads));
-  document.getElementById('cName').value=''; document.getElementById('cAge').value=''; document.getElementById('cCode').value=''; document.getElementById('cPlace').value='';
-  showConfirmList();
-}
-function removeConfirm(i){ leads[currentIndex].confirmed.splice(i,1); localStorage.setItem('leads', JSON.stringify(leads)); showConfirmList(); }
-
-function showSuggestList(){
-  let l=leads[currentIndex]; if(!l.suggested) l.suggested=[];
-  let h=''; l.suggested.forEach((s,i)=>{
-    h+=`<div style="background:#334155; padding:10px; border-radius:8px; margin-top:8px;"><div style="display:flex; justify-content:space-between;"><span><b>${i+1}. ${s.name}</b> - ${s.age} - ${s.code} - ${s.place}</span><span onclick="removeSuggest(${i})" style="color:#f87171; cursor:pointer;">✕</span></div><button onclick="makeConfirm(${i})" style="width:100%; padding:8px; background:#22c55e; border:0; border-radius:6px; margin-top:8px; color:white; font-weight:bold;">✅ Confirm Karo</button></div>`;
-  });
-  document.getElementById('suggestList').innerHTML=h||'<p style="font-size:13px; color:#94a3b8;">Abhi koi Suggest nahi</p>';
-}
-function addSuggest(){
-  let l=leads[currentIndex]; if(!l.suggested) l.suggested=[];
-  let name=document.getElementById('sName').value; if(!name){alert('Naam daalo'); return;}
-  l.suggested.push({name:name, age:document.getElementById('sAge').value, code:document.getElementById('sCode').value, place:document.getElementById('sPlace').value});
-  localStorage.setItem('leads', JSON.stringify(leads));
-  document.getElementById('sName').value=''; document.getElementById('sAge').value=''; document.getElementById('sCode').value=''; document.getElementById('sPlace').value='';
-  showSuggestList();
-}
-function removeSuggest(i){ leads[currentIndex].suggested.splice(i,1); localStorage.setItem('leads', JSON.stringify(leads)); showSuggestList(); }
-function makeConfirm(i){
-  let l=leads[currentIndex]; let s=l.suggested[i]; if(!l.confirmed) l.confirmed=[];
-  l.confirmed.push(s); l.suggested.splice(i,1); localStorage.setItem('leads', JSON.stringify(leads)); showSuggestList(); showConfirmList();
-}
-function showChatList(){
-  let l=leads[currentIndex]; if(!l.chats) l.chats=[];
-  let h=''; [...l.chats].reverse().forEach((c)=>{
-    h+=`<div style="background:#334155; padding:10px; border-radius:8px; margin-top:8px;"><b style="font-size:13px;">${c.type} - ${c.date}</b><p style="margin:5px 0 0 0;">${c.msg}</p></div>`;
-  });
-  document.getElementById('chatList').innerHTML=h||'<p style="font-size:13px; color:#94a3b8;">Abhi koi chat nahi</p>';
-}
-function addChat(){
-  let l=leads[currentIndex]; if(!l.chats) l.chats=[];
-  let msg=document.getElementById('chatMsg').value; if(!msg){alert('Kuch likho'); return;}
-  let now=new Date(); let date=now.getDate()+'/'+(now.getMonth()+1)+' '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
-  l.chats.push({type:document.getElementById('chatType').value, msg:msg, date:date});
-  localStorage.setItem('leads', JSON.stringify(leads)); document.getElementById('chatMsg').value=''; showChatList();
-}
+let leads=JSON.parse(localStorage.getItem('crm_leads')||'[]');
+function showTab(t,b){document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['paidBox','invoiceBox','matchingBox','paymentBox'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById(t+'Box').style.display='block';render();}
+function saveLead(){let n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim();if(!n||!p){alert('Name aur Phone bharo');return;}leads.unshift({id:Date.now(),name:n,phone:p,gender:document.getElementById('gender').value,age:document.getElementById('age').value,city:document.getElementById('city').value,status:document.getElementById('status').value,amount:document.getElementById('amount').value||0,pref:document.getElementById('pref').value,notes:document.getElementById('notes').value,date:new Date().toLocaleDateString('en-IN')});localStorage.setItem('crm_leads',JSON.stringify(leads));document.querySelectorAll('input,textarea').forEach(i=>i.value='');render();alert('Saved!');}
+function render(){let paid=leads.filter(x=>x.status=='paid');document.getElementById('count').innerText=leads.length+' | Paid: '+paid.length;
+document.getElementById('list').innerHTML=leads.map(l=>`<div class="card ${l.status=='paid'?'paid':''}"><b>${l.name} (${l.age||'-'}) - ${l.gender}</b><div class="small">${l.phone} | ${l.city} | ${l.date}</div><div class="small">Pref: ${l.pref||'-'} | ${l.notes||''}</div><div class="flex" style="margin-top:8px"><button style="background:#16a34a" onclick="makePaid(${l.id})">Paid Karo</button><button style="background:#2563eb" onclick="makeInvoice(${l.id})">Invoice</button><button style="background:#ef4444" onclick="del(${l.id})">Delete</button></div></div>`).join('')||'Koi Lead nahi';
+document.getElementById('paidBox').innerHTML='<h4>Paid Profile List</h4>'+(paid.map(l=>`<div class="card paid"><b>${l.name}</b><div class="small">${l.phone} | ${l.city} | ₹${l.amount}</div></div>`).join('')||'Abhi koi Paid nahi hai');
+document.getElementById('invoiceBox').innerHTML='<h4>Invoice</h4>'+(paid.map(l=>`<div class="card"><b>INVOICE - ${l.name}</b><div class="small">Date: ${l.date}<br>Phone: ${l.phone}<br>Amount: ₹${l.amount}<br>Status: PAID</div><button class="btn" style="background:#16a34a;margin-top:6px" onclick="share(${l.id})">WhatsApp pe Bhejo</button></div>`).join('')||'Koi Invoice nahi');
+document.getElementById('matchingBox').innerHTML='<h4>Matching</h4>'+(leads.map(l=>{let m=leads.filter(x=>x.id!=l.id&&x.gender!=l.gender);return `<div class="card"><b>${l.name} ke liye:</b><div class="small">${m.map(x=>x.name+' ('+x.age+','+x.city+')').join('<br>')||'Koi Match nahi'}</div></div>`}).join('')||'Koi data nahi');
+document.getElementById('paymentBox').innerHTML='<h4>Payment</h4>'+(paid.map(l=>`<div class="card"><b>${l.name}</b><div class="small">Paid: ₹${l.amount} | ${l.date}</div></div>`).join('')||'Koi Payment nahi')+`<div class="card"><b>Total: ₹${paid.reduce((s,x)=>s+Number(x.amount||0),0)}</b></div>`;}
+function makePaid(id){let l=leads.find(x=>x.id==id);l.status='paid';if(!l.amount||l.amount==0){let a=prompt('Amount?', '5000');if(a)l.amount=a;}localStorage.setItem('crm_leads',JSON.stringify(leads));render();}
+function makeInvoice(id){showTab('invoice',document.querySelectorAll('.tabs button')[1]);}
+function share(id){let l=leads.find(x=>x.id==id);window.open('https://wa.me/91'+l.phone+'?text=Invoice - '+l.name+' Amount: ₹'+l.amount);}
+function del(id){if(confirm('Delete?')){leads=leads.filter(x=>x.id!=id);localStorage.setItem('crm_leads',JSON.stringify(leads));render();}}
+function exportData(){let b=new Blob([JSON.stringify(leads)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='crm-backup.json';a.click();}
+function importData(e){let r=new FileReader();r.onload=()=>{leads=JSON.parse(r.result);localStorage.setItem('crm_leads',JSON.stringify(leads));render();alert('Backup wapas aa gaya!')};r.readAsText(e.target.files[0]);}
+render();
 </script>
 </body>
 </html>
