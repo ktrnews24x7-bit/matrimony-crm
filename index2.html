@@ -1,1 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alam CRM</title>
+<style>
+body{margin:0;font-family:Arial;background:#f2f2f2}
+.top{background:#111;color:#fff;padding:12px;font-weight:bold;font-size:18px}
+.main{display:flex}
+.left{width:170px;background:#fff;min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:10px}
+.left button{padding:10px;text-align:left;border:none;background:#eee;border-radius:8px;font-size:15px}
+.left button.active{background:#111;color:#fff}
+.right{flex:1;padding:12px}
+.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px}
+input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.btn{background:#111;color:#fff;border:none;padding:11px;width:100%;border-radius:8px}
+.item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="top">Alam - Profile CRM</div>
+<div class="main">
+<div class="left">
+<button onclick="showTab('leads',this)" class="active">Leads</button>
+<button onclick="showTab('paid',this)">Paid</button>
+<button onclick="showTab('expired',this)">Expired</button>
+<button onclick="showTab('invoice',this)">Invoice</button>
+<button onclick="showTab('match',this)">Weekly Match</button>
+<button onclick="showTab('unmatched',this)">Unmatched Profile</button>
+</div>
 
+<div class="right">
+<div id="leads" class="tab">
+<div class="card"><h3>New Lead Jodo</h3>
+<input id="name" placeholder="Naam likho">
+<input id="phone" placeholder="Phone No">
+<select id="gender"><option>Gents</option><option>Ladies</option></select>
+<button class="btn" onclick="addLead()">Add Lead</button>
+</div>
+<div class="card"><h3>All Leads</h3><div id="leadList"></div></div>
+</div>
+
+<div id="paid" class="tab" style="display:none">
+<div class="card"><h3>Paid Leads</h3><div id="paidList">Abhi koi Paid nahi hai</div></div>
+</div>
+
+<div id="expired" class="tab" style="display:none">
+<div class="card"><h3>Expired Leads</h3><div>Abhi koi Expired nahi hai</div></div>
+</div>
+
+<div id="invoice" class="tab" style="display:none">
+<div class="card"><h3>Invoice</h3><p>Lead select karke Invoice banega - Agle step me</p></div>
+</div>
+
+<div id="match" class="tab" style="display:none">
+<div class="card"><h3>Weekly Match</h3><p>Is hafte ke naye Match yahan dikhenge</p></div>
+</div>
+
+<div id="unmatched" class="tab" style="display:none">
+<div class="card"><h3>Unmatched Profile</h3><p>Jin ka abhi tak Match nahi hua</p><div id="unmatchedList"></div></div>
+</div>
+</div>
+</div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem('alam_leads')||'[]');
+function showTab(id,btn){
+document.querySelectorAll('.tab').forEach(t=>t.style.display='none');
+document.getElementById(id).style.display='block';
+document.querySelectorAll('.left button').forEach(b=>b.classList.remove('active'));
+if(btn) btn.classList.add('active');
+}
+function addLead(){
+let n=document.getElementById('name').value;
+let p=document.getElementById('phone').value;
+let g=document.getElementById('gender').value;
+if(!n) return alert('Naam likho');
+leads.push({name:n,phone:p,gender:g});
+localStorage.setItem('alam_leads',JSON.stringify(leads));
+document.getElementById('name').value='';document.getElementById('phone').value='';
+showLeads();
+}
+function showLeads(){
+let h='';
+leads.forEach(l=>{h+='<div class="item"><b>'+l.name+'</b> - '+l.gender+'<br>'+l.phone+'</div>'});
+document.getElementById('leadList').innerHTML = h || 'Abhi koi Lead nahi hai';
+document.getElementById('unmatchedList').innerHTML = h || 'Sab Match ho gaye!';
+}
+showLeads();
+</script>
+</body>
+</html>
