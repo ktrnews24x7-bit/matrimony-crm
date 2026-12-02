@@ -194,4 +194,95 @@ document.getElementById('dCalls').innerHTML=totalCalls;
 document.getElementById('dPoints').innerHTML=totalPoints.toFixed(1)+' ⭐';
 document.getElementById('dFollow').innerHTML=totalFollow;
 document.getElementById('dPaid').innerHTML=totalPaid;
-let ph=''; leads.forEach((l,i)=>{ if(l.status==='Paid'){ let pts=((parseInt(l.paidAmount)||0)/1000).toFixed(1); ph+='<div class="item" onclick="openLead('+i+')"><b>'+l.name+'</b> - ⭐
+let ph=''; leads.forEach((l,i)=>{ if(l.status==='Paid'){ let pts=((parseInt(l.paidAmount)||0)/1000).toFixed(1); ph+='<div class="item" onclick="openLead('+i+')"><b>'+l.name+'</b> - ⭐ '+pts+' Points <span class="small"> | '+l.package+' | Payment: '+l.payMode+' | Expiry: '+l.expiryDate+'</span></div>' }});
+document.getElementById('pointsList').innerHTML=ph||'Abhi koi Paid nahi - Points 0';
+let th=''; todayLeads.forEach(l=>{ let idx=leads.indexOf(l); th+=leadRow(l,idx) });
+document.getElementById('todayLeadsList').innerHTML=th||'Aaj koi naya Lead nahi';
+}
+function showAll(){ showLeads(); showFollow(); showPaid(); showExpired(); showDashboard(); showWeeklyMatch(); }
+function showLeads(){let h=''; leads.forEach((l,i)=>{ if(l.status!=='Paid') h+=leadRow(l,i) });document.getElementById('leadList').innerHTML=h||'Abhi koi Unpaid Lead nahi';}
+function filterFollow(type,btn){curFilter=type; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); showFollow();}
+function filterCalendar(){let d=document.getElementById('calDate').value;if(!d) return alert('Calendar me date chuno');curFilter='calendar';document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));document.getElementById('calBtn').classList.add('active');showFollow();}
+function showFollow(){let today=todayStr(new Date()); let tom=addDays(1); let weekEnd=addDays(7); let cal=document.getElementById('calDate').value;let list=[];leads.forEach((l,i)=>{if(l.status==='Paid') return;if(curFilter==='pending' && l.followDate < today) list.push([l,i,'PENDING ⏰']);else if(curFilter==='today' && l.followDate===today) list.push([l,i,'TODAY']);else if(curFilter==='tomorrow' && l.followDate===tom) list.push([l,i,'TOMORROW']);else if(curFilter==='week' && l.followDate>=today && l.followDate<=weekEnd) list.push([l,i,'NEXT WEEK']);else if(curFilter==='calendar' && l.followDate===cal) list.push([l,i,'CALENDAR: '+cal]);else if(curFilter==='all') list.push([l,i,'']);});let h=''; list.forEach(x=>{h+='<b style="color:red">'+x[2]+'</b>'+leadRow(x[0],x[1])});document.getElementById('followList').innerHTML=h||'Isme koi Unpaid Lead nahi';let title = curFilter==='pending'?'Pending':curFilter==='today'?'Today':curFilter==='tomorrow'?'Tomorrow':curFilter==='week'?'Next Week (7 Din)':curFilter==='calendar'?'Calendar - '+cal:'All';document.getElementById('followCount').innerHTML='<b>'+title+' : '+list.length+' Leads</b>';}
+function showPaid(){let paid=leads.filter(l=>l.status==='Paid' && !isExpired(l));let pts=paid.reduce((s,l)=>s+(parseInt(l.paidAmount)||0)/1000,0);document.getElementById('paidTotal').innerHTML='<b>Active Paid: '+paid.length+' | Total Points: '+pts.toFixed(1)+' ⭐</b>';let h=''; paid.forEach(l=>{ let idx=leads.indexOf(l); let p=((parseInt(l.paidAmount)||0)/1000).toFixed(1); h+='<div class="item" onclick="openLead('+idx+')"><b>'+l.name+'</b> - ⭐ '+p+' Points - '+l.package+'<br><span class="small">Paid: '+l.payDate+' | Expiry: '+l.expiryDate+' | 💰 Payment: '+l.payMode+'<br>📞 '+l.phone1+'</span>'+prefHtml(l)+'<br><button onclick="event.stopPropagation();showWeeklyFor('+idx+')">💍 Iska Match Dekho</button> <button onclick="event.stopPropagation();showInvoiceFor('+idx+')">Invoice Dekho</button></div>'});document.getElementById('paidList').innerHTML=h||'Abhi koi Active Paid nahi';}
+function showExpired(){let exp=leads.filter(l=>l.status==='Paid' && isExpired(l));let h=''; exp.forEach(l=>{ let idx=leads.indexOf(l); h+='<div class="item" onclick="openLead('+idx+')"><b style="color:red">EXPIRED</b> - <b>'+l.name+'</b><br><span class="small">Paid: '+l.payDate+' | Expiry: '+l.expiryDate+' | Payment: '+l.payMode+'</span>'+prefHtml(l)+'</div>'});document.getElementById('expiredList').innerHTML=h||'Abhi koi Expired nahi';}
+function getMatchesFor(paid){
+let pref=paid.pref; if(!pref || !pref.ageFrom) return [];
+let res=[];
+leads.forEach((c,i)=>{
+if(c===paid) return;
+let age=parseInt(c.age||0);
+if(normalizeGender(c.gender)!==normalizeGender(pref.gender)) return;
+if(age < parseInt(pref.ageFrom) || age > parseInt(pref.ageTo)) return;
+let score=0; let reasons=[];
+if(isMatch(pref.rel,c.religion)){score++; reasons.push('Religion ✅')}
+if(isMatch(pref.cast,c.cast)){score++; reasons.push('Caste ✅')}
+if(isMatch(pref.place,c.place)){score++; reasons.push('Place ✅')}
+if(isMatch(pref.edu,c.education)){score++; reasons.push('Education ✅')}
+if(score>=2){ res.push({lead:c,idx:i,score:score,reasons:reasons.join(' | ')}) }
+});
+return res.sort((a,b)=>b.score-a.score);
+}
+function showWeeklyMatch(){
+let selVal=document.getElementById('matchSelect').value;
+let paidList=leads.filter(l=>l.status==='Paid' && !isExpired(l) && l.pref && l.pref.ageFrom);
+let selHtml='<option value="">-- Sab Paid Profiles Ka Match Dekho --</option>';
+paidList.forEach(l=>{ let idx=leads.indexOf(l); selHtml+='<option value="'+idx+'">'+l.name+' - Pref: '+l.pref.ageFrom+'-'+l.pref.ageTo+' '+normalizeGender(l.pref.gender)+'</option>'});
+let cur=document.getElementById('matchSelect').value;
+document.getElementById('matchSelect').innerHTML=selHtml;
+document.getElementById('matchSelect').value=cur;
+let toShow = selVal!=='' ? [leads[parseInt(selVal)]] : paidList;
+let totalMatches=0; let unmatched=[];
+let html='';
+toShow.forEach(paid=>{
+let matches=getMatchesFor(paid);
+if(matches.length===0) unmatched.push(paid);
+totalMatches+=matches.length;
+html+='<div class="matchHead">💍 <b>'+paid.name+'</b> ('+paid.age+' / '+normalizeGender(paid.gender)+' / '+paid.place+')<br><span style="font-size:13px">Chahiye: '+paid.pref.ageFrom+'-'+paid.pref.ageTo+' | '+normalizeGender(paid.pref.gender)+' | '+paid.pref.edu+' | '+paid.pref.rel+' | '+paid.pref.cast+' | '+paid.pref.place+' | Matches: '+matches.length+'</span></div>';
+if(matches.length===0){ html+='<p style="color:red">❌ Iske liye abhi koi Match nahi mila</p>'; }
+matches.forEach(m=>{
+let c=m.lead;
+html+='<div class="matchBox"><b>✅ MATCH - '+m.score+'/4 Score</b> - <b>'+c.name+'</b> - '+c.age+' / '+normalizeGender(c.gender)+'<br><span class="small">'+c.religion+' | '+c.cast+' | '+c.education+'<br>Working: '+c.working+' | Place: '+c.place+', '+c.state+'<br>📞 '+c.phone1+'<br>'+m.reasons+'</span><br><button class="btnG" onclick="openLead('+m.idx+')">Profile Kholo</button></div>';
+});
+});
+document.getElementById('matchList').innerHTML=html||'Abhi koi Paid Profile nahi - pehle Invoice banao';
+document.getElementById('matchCount').innerHTML='<b>Total Paid: '+toShow.length+' | Total Matches: '+totalMatches+'</b>';
+let uh=''; unmatched.forEach(l=>{ let idx=leads.indexOf(l); uh+='<div class="item" onclick="openLead('+idx+')"><b>❌ Unmatched - '+l.name+'</b><br><span class="small">Pref: '+l.pref.ageFrom+'-'+l.pref.ageTo+' '+normalizeGender(l.pref.gender)+' | '+l.pref.rel+' | '+l.pref.cast+' | '+l.pref.place+'</span></div>'});
+document.getElementById('unmatchedList').innerHTML=uh||'Sab Paid Profiles ka Match mil gaya! 🎉';
+}
+function showWeeklyFor(idx){
+document.getElementById('matchSelect').value=idx;
+showTab('match',null);
+document.querySelectorAll('.left button').forEach(b=>b.classList.remove('active'));
+showWeeklyMatch();
+}
+function openLead(i){sel=i; let l=leads[i];let ch=''; l.comments.forEach(c=>{ch+='<div class="cmt"><b>'+c.date+'</b><br>'+c.text+'</div>'});let paidBox='';if(l.status!=='Paid'){paidBox='<button class="btnG" onclick="goInvoice('+i+')">🧾 Invoice Tab Me Jao - Is Lead Ko Paid Karo</button>';} else {let p=((parseInt(l.paidAmount)||0)/1000).toFixed(1); paidBox='<h4 style="color:'+(isExpired(l)?'red':'green')+'">'+(isExpired(l)?'❌ EXPIRED':'✅ PAID')+' - ⭐ '+p+' Points | '+l.package+' | Paid: '+l.payDate+' | Expiry: '+l.expiryDate+' | 💰 Payment Mode: '+l.payMode+'</h4>'+prefHtml(l)+'<button class="btnG" onclick="showWeeklyFor('+i+')">💍 Iska Weekly Match Dekho</button> <button class="btnG" onclick="showInvoiceFor('+i+')">🧾 Invoice Dekho</button>';}document.getElementById('detailBox').style.display='block';document.getElementById('detailBox').innerHTML='<h3>'+l.name+' - Full Detail</h3><p>Age:'+l.age+' | '+normalizeGender(l.gender)+'<br>Religion:'+l.religion+' | Cast:'+l.cast+'<br>Star:'+l.star+' | Rasi:'+l.rasi+'<br>Education:'+l.education+'<br>Income:'+l.income+' | Working:'+l.working+'<br>Place:'+l.place+' | State:'+l.state+'<br>📞1:'+l.phone1+'<br>📞2:'+(l.phone2||'-')+'<br>📞3:'+(l.phone3||'-')+'<br>📅 Follow Up:'+l.followDate+'</p>'+paidBox+'<h4>Follow Up Update</h4><input type="date" id="newFollow"><button class="btn2" onclick="updateFollow()">Follow Up Update Karo</button><h4>Comment Box - Call Details</h4><textarea id="newCmt" placeholder="Call me kya bola? likho..."></textarea><button class="btn" onclick="addComment()">Call / Comment Add Karo</button><h4>All Calls / Comments History</h4>'+(ch||'Abhi koi call nahi');window.scrollTo(0,document.getElementById('detailBox').offsetTop);}
+function goInvoice(idx){let l=leads[idx];document.getElementById('invPhone').value=l.phone1;showTab('invoice',null);searchByPhone();}
+function searchByPhone(){
+let ph=document.getElementById('invPhone').value.trim();invIdx=-1;
+if(ph.length<4){ document.getElementById('invFound').style.display='none'; document.getElementById('invForm').style.display='none'; return; }
+let found=-1;leads.forEach((l,i)=>{ if(l.phone1===ph || l.phone2===ph || l.phone3===ph) found=i; });
+if(found===-1){document.getElementById('invFound').style.display='block';document.getElementById('invFound').innerHTML='<p style="color:red">❌ Is Phone Number ka Lead nahi mila.</p>';document.getElementById('invForm').style.display='none';return;}
+invIdx=found; let l=leads[found];
+let lg=normalizeGender(l.gender);
+document.getElementById('invFound').style.display='block';
+document.getElementById('invFound').innerHTML='<div style="background:#e8ffe8;padding:10px;border-radius:8px"><b>✅ Mil Gaya: '+l.name+' ('+lg+')</b><br>Age: '+l.age+' | '+lg+' | '+l.cast+'<br>Education: '+l.education+' | Place: '+l.place+', '+l.state+'<br>📞 '+l.phone1+'<br>Status: '+(l.status==='Paid'?'PAID | Expiry: '+l.expiryDate+' | Payment: '+l.payMode:'LEAD')+'</div>';
+document.getElementById('invForm').style.display='block';
+document.getElementById('invPayDate').value=todayStr(new Date());
+let autoGender = lg==='Male' ? 'Female' : 'Male';
+document.getElementById('prefGender').value=autoGender;
+document.getElementById('autoGenderNote').innerHTML='✅ Auto Set: Lead <b>'+lg+'</b> hai, isliye Partner <b>'+autoGender+'</b> auto select ho gaya!';
+if(l.pref && l.pref.ageFrom){ document.getElementById('prefAgeFrom').value=l.pref.ageFrom; document.getElementById('prefAgeTo').value=l.pref.ageTo; document.getElementById('prefGender').value=normalizeGender(l.pref.gender); document.getElementById('prefEdu').value=l.pref.edu; document.getElementById('prefRel').value=l.pref.rel; document.getElementById('prefCast').value=l.pref.cast; document.getElementById('prefPlace').value=l.pref.place; }
+calcExpiry();
+}
+function calcExpiry(){let pkg=document.getElementById('invPkg').value;let pd=document.getElementById('invPayDate').value;if(!pkg || !pd){ document.getElementById('expiryShow').innerHTML=''; return; }let parts=pkg.split('|'); let days=parseInt(parts[1]);let exp=addDaysTo(pd,days);document.getElementById('expiryShow').innerHTML='✅ Expiry Date: '+exp+' ('+days+' Days)';}
+function showCelebrate(l,invNo){let pts=((parseInt(l.paidAmount)||0)/1000).toFixed(1);document.getElementById('celName').innerHTML='🎉 '+l.name+' 🎉';document.getElementById('celDetails').innerHTML='<b>Invoice No:</b> '+invNo+'<br><b>Points:</b> ⭐ '+pts+' Points<br><b>Package:</b> '+l.package+'<br><b>Payment Mode:</b> '+(l.payMode==='Cash'?'💵 Cash':'💳 '+l.payMode)+'<br><b>Payment Date:</b> '+l.payDate+'<br><b>Expiry Date:</b> '+l.expiryDate+'<br><b>Phone:</b> '+l.phone1;document.getElementById('celebrate').style.display='flex';setTimeout(closeCelebrate,5000);}
+function closeCelebrate(){document.getElementById('celebrate').style.display='none';}
+function generateInvoice(){if(invIdx===-1) return alert('Pehle Phone Number se Lead dhoondo');if(!document.getElementById('invPkg').value) return alert('Package chuno - 2000 ya 3000');if(!document.getElementById('invPayDate').value) return alert('Payment Date chuno');let ageF=document.getElementById('prefAgeFrom').value, ageT=document.getElementById('prefAgeTo').value, gen=document.getElementById('prefGender').value, edu=document.getElementById('prefEdu').value, rel=document.getElementById('prefRel').value, cast=document.getElementById('prefCast').value, place=document.getElementById('prefPlace').value;if(!ageF || !ageT) return alert('Partner Age Se - Tak bharna COMPULSORY hai');if(!gen) return alert('Partner Gender chuno');if(!edu || edu.includes('---')) return alert('Partner Education chuno');if(!rel) return alert('Partner Religion likho');if(!cast) return alert('Partner Caste likho');if(!place) return alert('Partner Place likho');let pkgVal=document.getElementById('invPkg').value.split('|');let amt=pkgVal[0], days=parseInt(pkgVal[1]);let payDate=document.getElementById('invPayDate').value;let expiry=addDaysTo(payDate,days);let l=leads[invIdx];l.status='Paid'; l.paidAmount=amt; l.package=amt+' - '+days+' Days'; l.payDate=payDate; l.payMode=document.getElementById('invMode').value; l.expiryDate=expiry;l.pref={ageFrom:ageF,ageTo:ageT,gender:normalizeGender(gen),edu:edu,rel:rel,cast:cast,place:place};l.comments.push({text:'INVOICE - PAID | '+days+' Days | Expiry: '+expiry+' | Payment: '+l.payMode+' | Pref: '+ageF+'-'+ageT+' '+gen+' '+edu+' '+rel+' '+cast+' '+place,date:new Date().toLocaleString('en-IN')});save(); showAll();let invNo='INV-'+(1000+parseInt(invIdx));showCelebrate(l,invNo);setTimeout(()=>{showInvoiceFor(invIdx)},5100);}
+function showInvoiceFor(idx){let l=leads[idx];if(l.status!=='Paid') return alert('Ye Lead abhi Paid nahi hai');let invNo='INV-'+(1000+parseInt(idx));let pts=((parseInt(l.paidAmount)||0)/1000).toFixed(1);document.getElementById('invoiceBox').style.display='block';document.getElementById('invoiceBox').innerHTML='<div class="inv"><h2 style="text-align:center">ALAM MATRIMONY - INVOICE</h2><p><b>Invoice No:</b> '+invNo+'<br><b>Payment Date:</b> '+l.payDate+'<br><b>Expiry Date:</b> '+l.expiryDate+'<br><b>Name:</b> '+l.name+' | Age: '+l.age+' | '+normalizeGender(l.gender)+'<br><b>Place:</b> '+l.place+', '+l.state+'<br><b>Phone:</b> '+l.phone1+'<br><b>Package:</b> '+l.package+'<br><b>Points:</b> ⭐ '+pts+' Points<br><b>Payment Mode:</b> <b style="font-size:17px;color:green">'+l.payMode+'</b> '+(l.payMode==='Cash'?'💵 CASH':'💳 ONLINE')+'</p><hr><h4>Partner Preference</h4><p>Age: '+l.pref.ageFrom+' - '+l.pref.ageTo+'<br>Gender: '+normalizeGender(l.pref.gender)+'<br>Education: '+l.pref.edu+'<br>Religion: '+l.pref.rel+'<br>Caste: '+l.pref.cast+'<br>Place: '+l.pref.place+'</p><hr><p>Thank You!</p><button class="btn noPrint" onclick="window.print()">🖨️ Print / PDF Karo</button></div>';showTab('invoice',null);window.scrollTo(0,0);}
+function updateFollow(){let d=document.getElementById('newFollow').value;if(!d) return alert('Date chuno');let err=check30(d); if(err) return alert(err);leads[sel].followDate=d;leads[sel].comments.push({text:'Follow Up / Call - Nayi Date: '+d,date:new Date().toLocaleString('en-IN')});save(); showAll(); openLead(sel);}
+function addComment(){let t=document.getElementById('newCmt').value;if(!t) return alert('Comment likho');leads[sel].comments.push({text:'Call: '+t,date:new Date().toLocaleString('en-IN')});save(); showAll(); openLead(sel);}
+showAll();
+</script>
+</body>
+</html>
