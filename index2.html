@@ -6,8 +6,8 @@
 </head><body>
 <div id="loginPage"><div class="login"><h2>💍 Gowri Matrimony<br><span style="font-size:14px">Login</span></h2>
 <select id="loginType"><option value="admin">Admin Login</option><option value="staff">Staff Login</option></select>
-<input id="userId" placeholder="User ID - admin / AG001">
-<input id="userPass" type="password" placeholder="Password">
+<input id="userId" placeholder="User ID - admin / AG001" value="admin">
+<input id="userPass" type="password" placeholder="Password" value="admin123">
 <button onclick="doLogin()">Login Karo</button><div id="loginMsg" style="color:red;text-align:center;margin-top:8px"></div>
 <div style="font-size:12px;color:#888;text-align:center;margin-top:10px">Admin ID: admin / Pass: admin123<br>Staff ke liye ID Admin dega.</div></div></div>
 
@@ -36,7 +36,10 @@
 <button onclick="addLead()">+ Save Lead & Invoice</button>
 <h3>Saved Leads</h3><div id="list"></div></div>
 <script>
-const supabase = window.supabase.createClient("https://jgjcgjvyfqsoegtannas.supabase.co","sb_publishable_64bRsYlopSJ7_CoucWjiBQ_WH-8uAle");
+let supabase = null;
+try{
+  if(window.supabase){ supabase = window.supabase.createClient("https://jgjcgjvyfqsoegtannas.supabase.co","sb_publishable_64bRsYlopSJ7_CoucWjiBQ_WH-8uAle"); }
+}catch(e){ console.log("Supabase load fail, login phir bhi chalega", e); }
 let castes={Hindu:["Brahmin","Chettiar","Gounder","Mudaliar","Nadar","Naidu","Pillai","Thevar","Vanniyar","Yadavar","Viswakarma","Reddy","SC","ST","MBC","BC","Others"],Christian:["Roman Catholic","CSI","Pentecost","Orthodox","Others"],Muslim:["Sunni","Shia","Others"],Other:["Others"]};
 function loadCaste(){let r=document.getElementById('religion').value,c=document.getElementById('caste');c.innerHTML='';(castes[r]||["Others"]).forEach(x=>c.innerHTML+=`<option>${x}</option>`);}
 loadCaste();
@@ -51,7 +54,7 @@ let currentUser=null;
 function doLogin(){
   let t=document.getElementById('loginType').value;
   let id=document.getElementById('userId').value.trim().toLowerCase();
-  let pw=document.getElementById('userPass').value.trim().toLowerCase();
+  let pw=document.getElementById('userPass').value.trim();
   document.getElementById('loginMsg').innerText='';
   if(t=='admin'){
     if(id=='admin' && pw=='admin123'){
@@ -69,9 +72,11 @@ function doLogin(){
 function enterApp(){document.getElementById('loginPage').style.display='none';document.getElementById('mainApp').style.display='block';document.getElementById('whoIs').innerText=currentUser.role=='admin'?'Admin - Sab Dekh Sakta Hai':currentUser.name+' - '+currentUser.staff_id+' - Sirf Apna Data';load();}
 function logout(){location.reload();}
 function val(id){return document.getElementById(id).value||null}
-async function load(){try{let q=supabase.from('leads').select('*').order('created_at',{ascending:false});
-if(currentUser && currentUser.role=='staff'){q=q.eq('staff_id',currentUser.staff_id);}
-let {data}=await q;document.getElementById('list').innerHTML=(data||[]).map(l=>`<div class="card"><b>${l.invoice_number||''} - ${l.name||''} (${l.age||''})</b><br>${l.gender||''} | ${l.marital_status||''}<br>🛕 ${l.religion||''} - ${l.caste||''}<br>⭐ ${l.star||''} | 🌙 ${l.rasi||''}<br>🎓 ${l.education||''} | 💰 ${l.income||''}<br>💼 ${l.working||''}<br>📍 Native: ${l.place||''} | 🏠 Current: ${l.current_place||''}<br>📞1 ${l.phone1||''}<br>📞2 ${l.phone2||''}<br>📞3 ${l.phone3||''}<br>⭐ ${l.status||''}<br><small>By: ${l.staff_name||''} (${l.staff_id||''})</small></div>`).join('')||'Koi lead nahi';
-let all=await supabase.from('leads').select('id');let next='GM-'+String((all.data||[]).length+1).padStart(3,'0');document.getElementById('invoice_number').value=next;document.getElementById('invShow').innerText='Invoice No: '+next;}catch(e){console.log(e);}}
-async function addLead(){if(!val('name'))return alert('Naam daalo');let obj={invoice_number:val('invoice_number'),name:val('name'),age:val('age')?parseInt(val('age')):null,gender:val('gender'),marital_status:val('marital_status'),religion:val('religion'),caste:val('caste'),star:val('star'),rasi:val('rasi'),education:val('education'),income:val('income'),working:val('working'),place:val('place'),current_place:val('current_place'),phone1:val('phone1'),phone2:val('phone2'),phone3:val('phone3'),status:val('status'),staff_id:currentUser.staff_id,staff_name:currentUser.name};let {error}=await supabase.from('leads').insert([obj]);if(error)return alert(error.message);alert('Save Ho Gaya! Invoice: '+obj.invoice_number+' By: '+currentUser.name);load();}
+async function load(){
+  if(!supabase){ document.getElementById('list').innerHTML='Internet / Supabase connect nahi ho raha, thodi der baad Refresh karo'; return; }
+  try{let q=supabase.from('leads').select('*').order('created_at',{ascending:false});
+  if(currentUser && currentUser.role=='staff'){q=q.eq('staff_id',currentUser.staff_id);}
+  let {data}=await q;document.getElementById('list').innerHTML=(data||[]).map(l=>`<div class="card"><b>${l.invoice_number||''} - ${l.name||''} (${l.age||''})</b><br>${l.gender||''} | ${l.marital_status||''}<br>🛕 ${l.religion||''} - ${l.caste||''}<br>⭐ ${l.star||''} | 🌙 ${l.rasi||''}<br>🎓 ${l.education||''} | 💰 ${l.income||''}<br>💼 ${l.working||''}<br>📍 Native: ${l.place||''} | 🏠 Current: ${l.current_place||''}<br>📞1 ${l.phone1||''}<br>📞2 ${l.phone2||''}<br>📞3 ${l.phone3||''}<br>⭐ ${l.status||''}<br><small>By: ${l.staff_name||''} (${l.staff_id||''})</small></div>`).join('')||'Koi lead nahi';
+  let all=await supabase.from('leads').select('id');let next='GM-'+String((all.data||[]).length+1).padStart(3,'0');document.getElementById('invoice_number').value=next;document.getElementById('invShow').innerText='Invoice No: '+next;}catch(e){console.log(e);}}
+async function addLead(){if(!val('name'))return alert('Naam daalo');if(!supabase) return alert('Supabase connect nahi hai, net check karo');let obj={invoice_number:val('invoice_number'),name:val('name'),age:val('age')?parseInt(val('age')):null,gender:val('gender'),marital_status:val('marital_status'),religion:val('religion'),caste:val('caste'),star:val('star'),rasi:val('rasi'),education:val('education'),income:val('income'),working:val('working'),place:val('place'),current_place:val('current_place'),phone1:val('phone1'),phone2:val('phone2'),phone3:val('phone3'),status:val('status'),staff_id:currentUser.staff_id,staff_name:currentUser.name};let {error}=await supabase.from('leads').insert([obj]);if(error)return alert(error.message);alert('Save Ho Gaya! Invoice: '+obj.invoice_number+' By: '+currentUser.name);load();}
 </script></body></html>
