@@ -48,15 +48,30 @@ let staffList=[
 {id:'AG005',pass:'5555',name:'Staff 5'}
 ];
 let currentUser=null;
-function doLogin(){let t=document.getElementById('loginType').value,id=document.getElementById('userId').value.trim().toUpperCase(),pw=document.getElementById('userPass').value.trim();
-if(t=='admin'){if(id=='ADMIN'&&pw=='admin123'){currentUser={role:'admin',name:'Admin',staff_id:'ADMIN'};enterApp();}else document.getElementById('loginMsg').innerText='Wrong ID / Password!';}
-else{let f=staffList.find(s=>s.id==id&&s.pass==pw);if(f){currentUser={role:'staff',name:f.name,staff_id:f.id};enterApp();}else document.getElementById('loginMsg').innerText='Wrong Staff ID / Password! Admin se pucho.';}}
+function doLogin(){
+  let t=document.getElementById('loginType').value;
+  let id=document.getElementById('userId').value.trim().toLowerCase();
+  let pw=document.getElementById('userPass').value.trim().toLowerCase();
+  document.getElementById('loginMsg').innerText='';
+  if(t=='admin'){
+    if(id=='admin' && pw=='admin123'){
+      currentUser={role:'admin',name:'Admin',staff_id:'ADMIN'};
+      enterApp();
+    } else {
+      document.getElementById('loginMsg').innerText='Wrong ID / Password! ID: admin Pass: admin123 daalo';
+    }
+  } else {
+    let f=staffList.find(s=>s.id.toLowerCase()==id && s.pass==pw);
+    if(f){currentUser={role:'staff',name:f.name,staff_id:f.id};enterApp();}
+    else document.getElementById('loginMsg').innerText='Wrong Staff ID / Password! Admin se pucho.';
+  }
+}
 function enterApp(){document.getElementById('loginPage').style.display='none';document.getElementById('mainApp').style.display='block';document.getElementById('whoIs').innerText=currentUser.role=='admin'?'Admin - Sab Dekh Sakta Hai':currentUser.name+' - '+currentUser.staff_id+' - Sirf Apna Data';load();}
 function logout(){location.reload();}
 function val(id){return document.getElementById(id).value||null}
-async function load(){let q=supabase.from('leads').select('*').order('created_at',{ascending:false});
+async function load(){try{let q=supabase.from('leads').select('*').order('created_at',{ascending:false});
 if(currentUser && currentUser.role=='staff'){q=q.eq('staff_id',currentUser.staff_id);}
 let {data}=await q;document.getElementById('list').innerHTML=(data||[]).map(l=>`<div class="card"><b>${l.invoice_number||''} - ${l.name||''} (${l.age||''})</b><br>${l.gender||''} | ${l.marital_status||''}<br>🛕 ${l.religion||''} - ${l.caste||''}<br>⭐ ${l.star||''} | 🌙 ${l.rasi||''}<br>🎓 ${l.education||''} | 💰 ${l.income||''}<br>💼 ${l.working||''}<br>📍 Native: ${l.place||''} | 🏠 Current: ${l.current_place||''}<br>📞1 ${l.phone1||''}<br>📞2 ${l.phone2||''}<br>📞3 ${l.phone3||''}<br>⭐ ${l.status||''}<br><small>By: ${l.staff_name||''} (${l.staff_id||''})</small></div>`).join('')||'Koi lead nahi';
-let all=await supabase.from('leads').select('id');let next='GM-'+String((all.data||[]).length+1).padStart(3,'0');document.getElementById('invoice_number').value=next;document.getElementById('invShow').innerText='Invoice No: '+next;}
+let all=await supabase.from('leads').select('id');let next='GM-'+String((all.data||[]).length+1).padStart(3,'0');document.getElementById('invoice_number').value=next;document.getElementById('invShow').innerText='Invoice No: '+next;}catch(e){console.log(e);}}
 async function addLead(){if(!val('name'))return alert('Naam daalo');let obj={invoice_number:val('invoice_number'),name:val('name'),age:val('age')?parseInt(val('age')):null,gender:val('gender'),marital_status:val('marital_status'),religion:val('religion'),caste:val('caste'),star:val('star'),rasi:val('rasi'),education:val('education'),income:val('income'),working:val('working'),place:val('place'),current_place:val('current_place'),phone1:val('phone1'),phone2:val('phone2'),phone3:val('phone3'),status:val('status'),staff_id:currentUser.staff_id,staff_name:currentUser.name};let {error}=await supabase.from('leads').insert([obj]);if(error)return alert(error.message);alert('Save Ho Gaya! Invoice: '+obj.invoice_number+' By: '+currentUser.name);load();}
 </script></body></html>
