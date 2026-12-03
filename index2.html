@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gowri Matrimony CRM - FINAL</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>body{font-family:sans-serif;padding:16px;background:#fff5f5}h2{color:#d6336c;text-align:center}input,select{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{background:#d6336c;color:#fff;border:0;padding:14px;width:100%;border-radius:8px;font-weight:bold;margin-top:10px}label{font-size:12px;color:#888;margin-top:10px;display:block}.card{background:#fff;padding:14px;margin:10px 0;border-radius:12px;box-shadow:0 2px 8px #0001}.inv{background:#ffe3ec;padding:10px;border-radius:8px;text-align:center;font-weight:bold;color:#d6336c}.login{max-width:400px;margin:40px auto;background:#fff;padding:20px;border-radius:14px}</style>
 </head><body>
 <div id="loginPage"><div class="login"><h2>💍 Gowri Matrimony<br><span style="font-size:14px">Login</span></h2>
@@ -36,20 +35,11 @@
 <button onclick="addLead()">+ Save Lead & Invoice</button>
 <h3>Saved Leads</h3><div id="list"></div></div>
 <script>
-let supabase = null;
-try{
-  if(window.supabase){ supabase = window.supabase.createClient("https://jgjcgjvyfqsoegtannas.supabase.co","sb_publishable_64bRsYlopSJ7_CoucWjiBQ_WH-8uAle"); }
-}catch(e){ console.log("Supabase load fail, login phir bhi chalega", e); }
+let supabaseClient = null;
 let castes={Hindu:["Brahmin","Chettiar","Gounder","Mudaliar","Nadar","Naidu","Pillai","Thevar","Vanniyar","Yadavar","Viswakarma","Reddy","SC","ST","MBC","BC","Others"],Christian:["Roman Catholic","CSI","Pentecost","Orthodox","Others"],Muslim:["Sunni","Shia","Others"],Other:["Others"]};
-function loadCaste(){let r=document.getElementById('religion').value,c=document.getElementById('caste');c.innerHTML='';(castes[r]||["Others"]).forEach(x=>c.innerHTML+=`<option>${x}</option>`);}
+function loadCaste(){let r=document.getElementById('religion').value,c=document.getElementById('caste');c.innerHTML='';(castes[r]||["Others"]).forEach(function(x){c.innerHTML+='<option>'+x+'</option>';});}
 loadCaste();
-let staffList=[
-{id:'AG001',pass:'1111',name:'Staff 1'},
-{id:'AG002',pass:'2222',name:'Staff 2'},
-{id:'AG003',pass:'3333',name:'Staff 3'},
-{id:'AG004',pass:'4444',name:'Staff 4'},
-{id:'AG005',pass:'5555',name:'Staff 5'}
-];
+let staffList=[{id:'AG001',pass:'1111',name:'Staff 1'},{id:'AG002',pass:'2222',name:'Staff 2'},{id:'AG003',pass:'3333',name:'Staff 3'},{id:'AG004',pass:'4444',name:'Staff 4'},{id:'AG005',pass:'5555',name:'Staff 5'}];
 let currentUser=null;
 function doLogin(){
   let t=document.getElementById('loginType').value;
@@ -57,26 +47,33 @@ function doLogin(){
   let pw=document.getElementById('userPass').value.trim();
   document.getElementById('loginMsg').innerText='';
   if(t=='admin'){
-    if(id=='admin' && pw=='admin123'){
-      currentUser={role:'admin',name:'Admin',staff_id:'ADMIN'};
-      enterApp();
-    } else {
-      document.getElementById('loginMsg').innerText='Wrong ID / Password! ID: admin Pass: admin123 daalo';
-    }
+    if(id=='admin' && pw=='admin123'){ currentUser={role:'admin',name:'Admin',staff_id:'ADMIN'}; enterApp(); }
+    else document.getElementById('loginMsg').innerText='Wrong ID / Password! ID: admin Pass: admin123 daalo';
   } else {
-    let f=staffList.find(s=>s.id.toLowerCase()==id && s.pass==pw);
-    if(f){currentUser={role:'staff',name:f.name,staff_id:f.id};enterApp();}
+    let f=null; for(let i=0;i<staffList.length;i++){ if(staffList[i].id.toLowerCase()==id && staffList[i].pass==pw){ f=staffList[i]; break; } }
+    if(f){ currentUser={role:'staff',name:f.name,staff_id:f.id}; enterApp(); }
     else document.getElementById('loginMsg').innerText='Wrong Staff ID / Password! Admin se pucho.';
   }
 }
-function enterApp(){document.getElementById('loginPage').style.display='none';document.getElementById('mainApp').style.display='block';document.getElementById('whoIs').innerText=currentUser.role=='admin'?'Admin - Sab Dekh Sakta Hai':currentUser.name+' - '+currentUser.staff_id+' - Sirf Apna Data';load();}
+function enterApp(){document.getElementById('loginPage').style.display='none';document.getElementById('mainApp').style.display='block';document.getElementById('whoIs').innerText=currentUser.role=='admin'?'Admin - Sab Dekh Sakta Hai':currentUser.name+' - '+currentUser.staff_id+' - Sirf Apna Data'; initSupabase();}
 function logout(){location.reload();}
 function val(id){return document.getElementById(id).value||null}
+function initSupabase(){
+  if(window.supabase){ supabaseClient = window.supabase.createClient("https://jgjcgjvyfqsoegtannas.supabase.co","sb_publishable_64bRsYlopSJ7_CoucWjiBQ_WH-8uAle"); load(); return; }
+  let s=document.createElement('script'); s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onload=function(){ supabaseClient = window.supabase.createClient("https://jgjcgjvyfqsoegtannas.supabase.co","sb_publishable_64bRsYlopSJ7_CoucWjiBQ_WH-8uAle"); load(); };
+  s.onerror=function(){ document.getElementById('list').innerHTML='Net slow hai, Refresh karo'; };
+  document.head.appendChild(s);
+}
 async function load(){
-  if(!supabase){ document.getElementById('list').innerHTML='Internet / Supabase connect nahi ho raha, thodi der baad Refresh karo'; return; }
-  try{let q=supabase.from('leads').select('*').order('created_at',{ascending:false});
+  if(!supabaseClient) return;
+  try{let q=supabaseClient.from('leads').select('*').order('created_at',{ascending:false});
   if(currentUser && currentUser.role=='staff'){q=q.eq('staff_id',currentUser.staff_id);}
-  let {data}=await q;document.getElementById('list').innerHTML=(data||[]).map(l=>`<div class="card"><b>${l.invoice_number||''} - ${l.name||''} (${l.age||''})</b><br>${l.gender||''} | ${l.marital_status||''}<br>🛕 ${l.religion||''} - ${l.caste||''}<br>⭐ ${l.star||''} | 🌙 ${l.rasi||''}<br>🎓 ${l.education||''} | 💰 ${l.income||''}<br>💼 ${l.working||''}<br>📍 Native: ${l.place||''} | 🏠 Current: ${l.current_place||''}<br>📞1 ${l.phone1||''}<br>📞2 ${l.phone2||''}<br>📞3 ${l.phone3||''}<br>⭐ ${l.status||''}<br><small>By: ${l.staff_name||''} (${l.staff_id||''})</small></div>`).join('')||'Koi lead nahi';
-  let all=await supabase.from('leads').select('id');let next='GM-'+String((all.data||[]).length+1).padStart(3,'0');document.getElementById('invoice_number').value=next;document.getElementById('invShow').innerText='Invoice No: '+next;}catch(e){console.log(e);}}
-async function addLead(){if(!val('name'))return alert('Naam daalo');if(!supabase) return alert('Supabase connect nahi hai, net check karo');let obj={invoice_number:val('invoice_number'),name:val('name'),age:val('age')?parseInt(val('age')):null,gender:val('gender'),marital_status:val('marital_status'),religion:val('religion'),caste:val('caste'),star:val('star'),rasi:val('rasi'),education:val('education'),income:val('income'),working:val('working'),place:val('place'),current_place:val('current_place'),phone1:val('phone1'),phone2:val('phone2'),phone3:val('phone3'),status:val('status'),staff_id:currentUser.staff_id,staff_name:currentUser.name};let {error}=await supabase.from('leads').insert([obj]);if(error)return alert(error.message);alert('Save Ho Gaya! Invoice: '+obj.invoice_number+' By: '+currentUser.name);load();}
+  let res=await q; let data=res.data||[];
+  let html=''; for(let i=0;i<data.length;i++){ let l=data[i]; html+='<div class="card"><b>'+(l.invoice_number||'')+' - '+(l.name||'')+' ('+(l.age||'')+')</b><br>'+(l.gender||'')+' | '+(l.marital_status||'')+'<br>🛕 '+(l.religion||'')+' - '+(l.caste||'')+'<br>⭐ '+(l.star||'')+' | 🌙 '+(l.rasi||'')+'<br>🎓 '+(l.education||'')+' | 💰 '+(l.income||'')+'<br>💼 '+(l.working||'')+'<br>📍 Native: '+(l.place||'')+' | 🏠 Current: '+(l.current_place||'')+'<br>📞1 '+(l.phone1||'')+'<br>📞2 '+(l.phone2||'')+'<br>📞3 '+(l.phone3||'')+'<br>⭐ '+(l.status||'')+'<br><small>By: '+(l.staff_name||'')+' ('+(l.staff_id||'')+')</small></div>'; }
+  document.getElementById('list').innerHTML=html||'Koi lead nahi';
+  let all=await supabaseClient.from('leads').select('id'); let next='GM-'+String(((all.data||[]).length+1)).padStart(3,'0'); document.getElementById('invoice_number').value=next; document.getElementById('invShow').innerText='Invoice No: '+next;
+  }catch(e){ console.log(e); }
+}
+async function addLead(){if(!val('name'))return alert('Naam daalo');if(!supabaseClient) return alert('Thoda ruk jao, Supabase load ho raha hai, 5 sec baad phir dabao');let obj={invoice_number:val('invoice_number'),name:val('name'),age:val('age')?parseInt(val('age')):null,gender:val('gender'),marital_status:val('marital_status'),religion:val('religion'),caste:val('caste'),star:val('star'),rasi:val('rasi'),education:val('education'),income:val('income'),working:val('working'),place:val('place'),current_place:val('current_place'),phone1:val('phone1'),phone2:val('phone2'),phone3:val('phone3'),status:val('status'),staff_id:currentUser.staff_id,staff_name:currentUser.name};let res=await supabaseClient.from('leads').insert([obj]);if(res.error)return alert(res.error.message);alert('Save Ho Gaya! Invoice: '+obj.invoice_number+' By: '+currentUser.name);load();}
 </script></body></html>
