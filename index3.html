@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test</title>
+<style>body{font-family:sans-serif;padding:20px}input,button{width:100%;padding:14px;margin:8px 0}button{background:#d6336c;color:#fff;border:0;border-radius:8px;font-weight:bold}</style>
+</head><body>
+<h2>💍 Test Login</h2>
+<input id="userId" value="admin">
+<input id="userPass" value="admin123">
+<button onclick="doLogin()">Login Karo</button>
+<div id="msg" style="color:green;text-align:center;margin-top:10px"></div>
+<script>
+function doLogin(){
+  alert("Button Kaam Kar Raha Hai!");
+  document.getElementById('msg').innerText = "Login Ho Gaya! ID: " + document.getElementById('userId').value;
+}
+</script>
+</body></html>
