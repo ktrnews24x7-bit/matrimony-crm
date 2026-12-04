@@ -1,1 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM4 - Matrimony CRM</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#ffe0ec,#dbe9ff,#fff3c4);min-height:100vh}
+header{background:#1a237e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px} header b span{color:#ffca28}
+header button{background:#ffca28;border:0;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.layout{display:flex;gap:12px;padding:12px;flex-wrap:wrap}
+.sidebar{background:#fff;border-radius:14px;padding:12px;width:220px;box-shadow:0 4px 14px #0002;height:fit-content}
+.sidebar h3{margin:4px 0 10px;color:#d81b60}
+.menu{padding:11px 10px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:#f3f3ff;font-weight:bold}
+.menu.active,.menu:hover{background:#1a237e;color:#fff}
+.menu:last-child{background:#ffe0e0;color:#c62828}
+.main{flex:1;min-width:300px}
+.top-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.card{background:#fff;padding:14px;border-radius:14px;text-align:center;box-shadow:0 4px 12px #0001}
+.card b{font-size:22px;display:block}.card span{font-size:13px;color:#666}
+.box{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 4px 12px #0001}
+input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:9px}
+label{font-size:13px;font-weight:bold}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:#d81b60;color:#fff;border:0;padding:11px;border-radius:10px;width:100%;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn2{background:#1a237e}.btn3{background:#2e7d32}
+.lead{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px;background:#fffdf5}
+.lead.female{border-left:6px solid #ec407a;background:#fff0f5}
+.lead.paid{border-left:6px solid #2e7d32;background:#f0fff0}
+.tag{display:inline-block;background:#e8eaf6;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px}
+.call{display:inline-block;background:#2e7d32;color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin-top:6px}
+.badge{background:#ffca28;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold}
+.hidden{display:none}
+#celebrate{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:99}
+#celebrate div{background:#fff;padding:24px;border-radius:18px;text-align:center;max-width:320px}
+</style>
+</head>
+<body>
+<header><b>CRM4 <span>❤️ Matrimony</span></b><span id="agentName">Agent: Ravi</span><button onclick="logout()">Log Out</button></header>
+<div class="layout">
+<div class="sidebar">
+<h3>Dashboard</h3>
+<div class="menu active" onclick="showTab('lead',this)">👤 Lead</div>
+<div class="menu" onclick="showTab('follow',this)">📞 Follow-up</div>
+<div class="menu" onclick="showTab('paid',this)">💰 Paid</div>
+<div class="menu" onclick="showTab('expired',this)">⏰ Expired</div>
+<div class="menu" onclick="showTab('weekly',this)">💑 Weekly Match</div>
+<div class="menu" onclick="showTab('unmatch',this)">💔 Un Match Weekly</div>
+<div class="menu" onclick="showTab('call',this)">📱 Call</div>
+<div class="menu" onclick="showTab('payment',this)">🧾 Payment</div>
+<div class="menu" onclick="showTab('agent',this)">🔄 Agent + Transfer</div>
+<div class="menu" onclick="logout()">🚪 Log Out</div>
+<label>Login Agent</label>
+<select id="loginAgent" onchange="changeAgent()"><option>Ravi</option><option>Priya</option><option>Amit</option><option>Suresh</option></select>
+<p style="font-size:12px;color:#666">Lead sirf usi Agent ko dikhega jisne banaya hai.</p>
+</div>
 
+<div class="main">
+<div class="top-cards">
+<div class="card"><b id="cLead">0</b><span>Total Lead</span></div>
+<div class="card"><b id="cFollow">0</b><span>Follow-up Today</span></div>
+<div class="card"><b id="cPaid">0</b><span>Paid</span></div>
+<div class="card"><b id="cPoint">0</b><span>Mere Points ⭐</span></div>
+</div>
+
+<div class="box" id="tab-lead">
+<h3>➕ Naya Lead Add Karo</h3>
+<div class="row"><div><label>Lead Name</label><input id="name" placeholder="Naam"></div>
+<div><label>Phone</label><input id="phone" placeholder="98765..."></div></div>
+<div class="row"><div><label>Gender</label><select id="gender" onchange="autoPartner()"><option>Male</option><option>Female</option></select></div>
+<div><label>Partner Gender (Auto)</label><select id="partnerGender"><option>Female</option><option>Male</option></select></div></div>
+<div class="row"><div><label>Caste (Multiple)</label><select id="caste" multiple><option>Nadar</option><option>Thevar</option><option>Chettiar</option><option>Pillai</option><option>Naidu</option><option>Mudaliar</option><option>Yadav</option><option>SC</option><option>Christian</option><option>Muslim</option></select><small>Ctrl dabake multiple select karo</small></div>
+<div><label>Education (Multiple)</label><select id="edu" multiple><option>10th</option><option>12th</option><option>Diploma</option><option>B.E</option><option>B.Com</option><option>MBA</option><option>MBBS</option><option>M.Sc</option></select></div></div>
+<label
