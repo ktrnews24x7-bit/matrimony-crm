@@ -65,4 +65,21 @@ return(
 {leads.map(l=>(<div key={l.id} className="card"><b>{l.name}</b> - {l.phone}<br/>Package: {l.package} | Follow: {l.followup_date}
 <div style={{display:'flex',gap:6,marginTop:8}}><button onClick={()=>makeInvoice(l)} className="btn btn-green" style={{flex:1}}>🧾 Invoice - Paid me Bhejo</button><button onClick={()=>addCall(l)} style={{padding:10,borderRadius:10,border:'1px solid #ddd'}}>📞 Call</button></div></div>))}</>}
 {tab==='match' && <><h3>✅ Weekly Match - Paid ({invoices.length})</h3>
-{invoices.map(p=><div key={p.id}
+{invoices.map(p=><div key={p.id} className="card"><b>{p.lead_name}</b> - {p.phone}<br/>{p.package} - Rs.{p.amount} - PAID</div>)}
+<h3>❌ Weekly Unmatching - Pending ({leads.length})</h3>
+{leads.map(l=><div key={l.id} className="card"><b>{l.name}</b> - {l.phone} - PENDING</div>)}
+<h3>📞 Call Log</h3>{calls.map(c=><div key={c.id} className="card">{c.lead_name} - {c.call_status} - {c.call_date}</div>)}</>}
+{tab==='chat' && <><div className="card"><h3>💬 Chat - Customer ↔ Staff Only</h3>
+<input style={{width:'100%',padding:10,margin:4}} placeholder="Customer Phone" value={chatPhone} onChange={e=>setChatPhone(e.target.value)}/>
+{chats.filter(c=>!chatPhone||c.customer_phone===chatPhone).map(c=><div key={c.id} style={{background:c.sender_role==='staff'?'#dcfce7':'#e0e7ff',padding:8,margin:4,borderRadius:8}}><b>{c.sender_role}:</b> {c.message}</div>)}
+<input style={{width:'100%',padding:10,margin:4}} placeholder="Message likho..." value={chatMsg} onChange={e=>setChatMsg(e.target.value)}/>
+<button className="btn" onClick={sendChat}>Send</button></div></>}
+{tab==='profile' && <><div className="card"><h3>👤 Profile</h3><p>Admin - MyCRM<br/>Role: Staff / Owner</p><button className="btn btn-red" onClick={()=>{alert('Logged Out'); setTab('home')}}>Logout</button></div></>}
+<div className="nav">
+<button className={tab==='home'?'active':''} onClick={()=>setTab('home')}>🏠 Home</button>
+<button className={tab==='match'?'active':''} onClick={()=>setTab('match')}>✅ Match</button>
+<button className={tab==='chat'?'active':''} onClick={()=>setTab('chat')}>💬 Chat</button>
+<button className={tab==='profile'?'active':''} onClick={()=>setTab('profile')}>👤 Profile</button></div>
+</div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
