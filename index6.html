@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Software Solutions</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f7f9ff;color:#111}
+header{background:#071633;color:#fff;padding:16px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:9}
+.logo{font-size:22px;font-weight:bold}.logo span{color:#00c2ff}
+nav button{background:none;border:0;color:#fff;margin-left:15px;font-size:15px;cursor:pointer}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#071633,#073b7a);color:#fff;padding:60px 6%;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}
+.hero h1{font-size:52px;line-height:1.15}.hero h1 span{color:#00c2ff}
+.hero p{margin:18px 0;color:#dbeafe;font-size:17px}
+.founder{text-align:center}.founder img{width:100%;max-width:340px;height:380px;object-fit:cover;border-radius:22px;border:4px solid #00c2ff}
+.btn{background:#00c2ff;color:#071633;padding:13px 25px;border-radius:30px;font-weight:bold;text-decoration:none;display:inline-block}
+section{padding:55px 6%}
+.title{text-align:center;font-size:36px;margin-bottom:10px}
+.sub{text-align:center;color:#555;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.card img{width:100%;height:220px;object-fit:cover;display:block}
+.card div{padding:22px}.card h3{margin-bottom:8px;font-size:22px}
+.big{grid-column:1/-1}.big img{height:340px}
+.big h3{font-size:32px;color:#073b7a}
+.team{width:100%;height:380px;object-fit:cover;border-radius:20px}
+.center{max-width:460px;margin:auto;text-align:center}
+.center img{width:250px;height:250px;object-fit:cover;border-radius:50%;border:5px solid #00c2ff}
+.role{color:#0077b6;font-weight:bold}
+footer{background:#040d21;color:#fff;text-align:center;padding:26px}
+.wa{position:fixed;right:16px;bottom:16px;background:#25d366;color:#fff;padding:14px 20px;border-radius:30px;text-decoration:none;font-weight:bold}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero h1{font-size:38px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Tamil <span>Software</span> Solutions</div>
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('services')">Services</button>
+<button onclick="showPage('about')">About Us</button>
+<button onclick="showPage('projects')">Projects</button>
+<button onclick="showPage('contact')">Contact</button>
+</nav>
+</header>
+
+<div class="page active" id="home">
+<div class="hero">
+<div>
+<h1>Welcome to <span>Tamil Software Solutions</span></h1>
+<p>We Build Software That Grows Your Business. Artificial Intelligence, Mobile App, CRM, ERP, Data Analysis and Website solutions.</p>
+<a class="btn" href="https://wa.me/918092815327">Get Free Quote</a>
+</div>
+<div class="founder">
+<img src="founder.jpg" alt="Er. Md Nashim">
+<h2>Er. Md Nashim</h2>
+<p>Founder and Chairman</p>
+</div>
+</div>
+<section>
+<h2 class="title">Our Services</h2>
+<p class="sub">Artificial Intelligence first, all AI features available</p>
+<div class="grid" id="homeServices"></div>
+</section>
+</div>
+
+<div class="page" id="services">
+<section>
+<h2 class="title">Our Services</h2>
+<p class="sub">All kinds of software under one roof</p>
+<div class="grid" id="allServices"></div>
+</section>
+</div>
+
+<div class="page" id="about">
+<section>
+<h2 class="title">About Us</h2>
+<p class="sub">Welcome to Tamil Software Solutions, Chennai, Tamil Nadu</p>
+<div class="card center"><div>
+<img src="founder.jpg" alt="Er. Md Nashim">
+<h3 style="font-size:28px">Er. Md Nashim</h3>
+<p class="role">Founder and Chairman</p><br>
+<p>Our mission is to give big company software and AI to every small business at an affordable price.</p>
+</div></div>
+<br>
+<img class="team" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400" alt="Our Developer Team">
+<h3 style="text-align:center;margin-top:16px">Our Software Developer Team</h3>
+</section>
+</div>
+
+<div class="page" id="projects">
+<section>
+<h2 class="title">Our Projects</h2>
+<p class="sub">Work done for our clients</p>
+<div class="grid" id="allProjects"></div>
+</section>
+</div>
+
+<div class="page" id="contact">
+<section>
+<div class="card center"><div>
+<img src="founder.jpg" alt="Er. Md Nashim">
+<h3 style="font-size:28px">Er. Md Nashim</h3>
+<p class="role">Founder and Chairman</p><br>
+<p><b>Phone / WhatsApp:</b> +91 80928 15327</p><br>
+<p><b>Location:</b> Chennai, Tamil Nadu</p><br>
+<a class="btn" href="https://wa.me/918092815327">Chat on WhatsApp</a>
+</div></div>
+</section>
+</div>
+
+<footer>© 2026 Tamil Software Solutions. All Rights Reserved.</footer>
+<a class="wa" href="https://wa.me/918092815327">WhatsApp Us</a>
+
+<script>
+const services=[
+["Artificial Intelligence","AI Chatbot, AI Automation, AI Voice and All AI Features","https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1400",1],
+["Mobile App Development","Android and iOS apps for your business","https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1000",0],
+["CRM Software","Customers, leads and follow-ups in one place","https://images.unsplash.com/photo-1552664730-d307ca884978?w=1000",0],
+["ERP Software","Stock, accounts, staff and full company management","https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000",0],
+["Data Analysis","Reports and dashboards for better decisions","https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000",0],
+["Website Development","Modern websites for shops and companies","https://images.unsplash.com/photo-1547658719-da2b51169166?w=1000",0],
+["Custom Software","Software made only for your business need","https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1000",0]
+];
+function cards(list){
+return list.map(s=>`<div class="card ${s[3]?'big':''}"><img src="${s[2]}"><div><h3>${s[0]}</h3><p>${s[1]}</p></div></div>`).join('');
+}
+document.getElementById('homeServices').innerHTML=cards(services);
+document.getElementById('allServices').innerHTML=cards(services);
+document.getElementById('allProjects').innerHTML=cards(services);
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
